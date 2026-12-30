@@ -35,10 +35,10 @@ from reportlab.platypus import (
 
 BASE_DIR = Path(__file__).resolve().parent
 LISTINGS_FILE = BASE_DIR / "property_listings.csv"
-DATABASE = BASE_DIR / "houseprice_users.db"
+DATABASE = Path("/tmp/houseprice_users.db")
 AVNESTER_URL = "https://api.avnester.com/public/v1/search_properties"
 
-RENTAL_UPLOAD_DIR = BASE_DIR / "static" / "uploads" / "rentals"
+RENTAL_UPLOAD_DIR = Path("/tmp/houseprice_uploads/rentals")
 RENTAL_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
