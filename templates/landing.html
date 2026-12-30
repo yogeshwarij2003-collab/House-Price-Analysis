@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HousePrice AI | Welcome</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f5f7fb;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(36, 111, 145, .25), transparent 30%),
+        radial-gradient(circle at 15% 85%, rgba(21, 75, 111, .22), transparent 32%),
+        #071426;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    .topbar {
+      width: min(1180px, calc(100% - 44px));
+      margin: auto;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+    }
+
+    .nav a {
+      color: #101b2a;
+      background: #e6bd67;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px 22px;
+      border-radius: 11px;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .nav a:hover {
+      transform: translateY(-2px);
+      opacity: .94;
+    }
+
+    .hero {
+      width: min(1180px, calc(100% - 44px));
+      min-height: calc(100vh - 110px);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+      align-items: center;
+      gap: 48px;
+      padding: 35px 0 75px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #e6bd67;
+      border: 1px solid rgba(230,189,103,.32);
+      background: rgba(230,189,103,.08);
+      border-radius: 30px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 650px;
+      margin: 24px 0 18px;
+      font: 800 clamp(42px, 6vw, 72px)/1.08 "Manrope", sans-serif;
+      letter-spacing: -2.8px;
+    }
+
+    h1 span {
+      color: #e6bd67;
+    }
+
+    .intro {
+      max-width: 570px;
+      color: #aebdd0;
+      font-size: 17px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .visual {
+      position: relative;
+      min-height: 480px;
+      border: 1px solid rgba(171,195,220,.17);
+      border-radius: 25px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(5,15,29,.05), rgba(5,15,29,.88)),
+        url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=85");
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 28px 80px rgba(0,0,0,.35);
+    }
+
+    .visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(8,24,43,.08), rgba(8,24,43,.62));
+    }
+
+    .visual-card {
+      position: absolute;
+      z-index: 1;
+      left: 22px;
+      right: 22px;
+      bottom: 22px;
+      padding: 22px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 17px;
+      background: rgba(8,22,39,.82);
+      backdrop-filter: blur(12px);
+    }
+
+    .visual-card small {
+      color: #e6bd67;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .visual-card h2 {
+      margin: 8px 0 7px;
+      font: 700 23px "Manrope", sans-serif;
+    }
+
+    .visual-card p {
+      margin: 0;
+      color: #b5c3d4;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 34px;
+    }
+
+    .feature {
+      color: #c4d0df;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(180,200,220,.12);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding-top: 42px;
+      }
+
+      .visual {
+        min-height: 360px;
+      }
+
+      h1 {
+        letter-spacing: -1.7px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        width: calc(100% - 30px);
+        height: 72px;
+      }
+
+      .hero {
+        width: calc(100% - 30px);
+      }
+
+      .intro {
+        font-size: 15px;
+      }
+
+      .visual {
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <nav class="nav" aria-label="Main navigation">
+      <a href="{{ url_for('login') }}">Login</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+
+    <section>
+      <div class="eyebrow">Real Estate Intelligence</div>
+
+      <h1>
+        Understand the market.<br>
+        <span>Predict with confidence.</span>
+      </h1>
+
+      <p class="intro">
+        Explore property insights, review available listings and estimate property
+        prices through one simple real-estate analysis platform.
+      </p>
+
+      <div class="features">
+        <span class="feature">Property Explorer</span>
+        <span class="feature">Price Prediction</span>
+        <span class="feature">Market Analytics</span>
+        <span class="feature">Rental Listings</span>
+      </div>
+    </section>
+
+    <section class="visual" aria-label="HousePrice AI introduction">
+      <div class="visual-card">
+        <small>HOUSEPRICE AI PLATFORM</small>
+
+        <h2>Smarter property decisions start here.</h2>
+
+        <p>
+          Sign in to access your dashboard, analytics, property search and prediction tools.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>

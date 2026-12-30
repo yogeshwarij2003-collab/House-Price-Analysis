@@ -1,0 +1,79 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rental Homes | HousePrice AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#071a35;color:#fff;padding:30px 18px}
+.container{max-width:1150px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:28px}
+h1{color:#ffd45c;font-size:30px;margin-bottom:8px}
+p{color:#bdcbe0}
+a{color:#ffd45c;text-decoration:none}
+.nav{display:flex;gap:16px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card{background:#10294b;border:1px solid #29476c;border-radius:15px;overflow:hidden}
+.card img{width:100%;height:200px;object-fit:cover;background:#183655}
+.content{padding:18px}
+.content h2{font-size:20px;margin-bottom:9px}
+.location{color:#bdcbe0;margin-bottom:12px}
+.price{font-size:22px;color:#ffd45c;font-weight:bold;margin:12px 0}
+.details{color:#d6e1ef;font-size:14px;line-height:1.8}
+.btn{display:inline-block;margin-top:15px;padding:11px 17px;background:#f2c94c;color:#071a35;border-radius:8px;font-weight:bold}
+.empty{background:#10294b;padding:30px;border-radius:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div>
+<h1>Rental Homes</h1>
+<p>Explore homes listed by HousePrice AI members.</p>
+</div>
+<nav class="nav">
+<a href="{{ url_for('add_rental') }}">+ List Your Property</a>
+<a href="{{ url_for('my_rentals') }}">My Properties</a>
+<a href="{{ url_for('my_visit_requests') }}">My Visit Requests</a>
+<a href="{{ url_for('home') }}">Home</a>
+</nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<p>{{ message }}</p>
+{% endfor %}
+{% endwith %}
+
+{% if listings %}
+<div class="grid">
+{% for item in listings %}
+<div class="card">
+<img src="{{ item.image_url }}" alt="{{ item.title }}">
+<div class="content">
+<h2>{{ item.title }}</h2>
+<p class="location">📍 {{ item.location }}</p>
+<div class="price">₹{{ "{:,.0f}".format(item.monthly_rent) }} / month</div>
+<div class="details">
+{{ item.bedrooms }} BHK · {{ item.bathrooms }} Bathrooms<br>
+{{ "{:,.0f}".format(item.area_sqft) }} sq.ft<br>
+Owner: {{ item.owner_name }}
+</div>
+<a class="btn" href="{{ url_for('rental_detail', property_id=item.id) }}">View Property</a>
+</div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty">
+<h2>No rental properties listed yet</h2>
+<p>Be the first to publish a rental property.</p>
+<a class="btn" href="{{ url_for('add_rental') }}">Add Rental Property</a>
+</div>
+{% endif %}
+</div>
+</body>
+</html>
+```

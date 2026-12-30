@@ -1,0 +1,365 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | AI HousePrice</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #11110f;
+            --surface: #1e1e1a;
+            --surface-light: #25251f;
+            --gold: #c9a45c;
+            --gold-light: #e0c17e;
+            --text: #f5f3ed;
+            --muted: #a5a194;
+            --border: #35342c;
+            --green: #3d7958;
+            --red: #923e3e;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            background: #171714;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h2 {
+            color: var(--gold);
+            margin: 0;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 15px;
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        .logout {
+            background: var(--gold);
+            color: #171714;
+            padding: 10px 20px;
+        }
+
+        main {
+            padding: 30px 5%;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        main > h2 {
+            color: var(--text);
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        main > p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin: 25px 0 40px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: var(--gold);
+            transform: translateY(-3px);
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0 0 15px;
+        }
+
+        .card h1 {
+            color: var(--gold);
+            margin: 0;
+            font-size: 34px;
+        }
+
+        h3 {
+            color: var(--gold);
+            font-size: 21px;
+            margin-bottom: 18px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+            background: var(--surface);
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        th {
+            color: var(--gold-light);
+            background: var(--surface-light);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #25251f;
+        }
+
+        .status {
+            text-transform: capitalize;
+            color: var(--gold-light);
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .accept {
+            background: var(--green);
+            color: white;
+        }
+
+        .reject {
+            background: var(--red);
+            color: white;
+        }
+
+        .processed {
+            color: var(--gold);
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 22px;
+            text-align: center;
+        }
+
+        .flash {
+            padding: 13px 16px;
+            margin: 15px 0;
+            border-radius: 7px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            color: var(--gold-light);
+        }
+
+        @media(max-width: 600px) {
+            header {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            main {
+                padding: 20px 4%;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .card h1 {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>AI HousePrice | Admin</h2>
+
+    <form method="POST" action="{{ url_for('admin_logout') }}">
+        <button class="logout" type="submit">Logout</button>
+    </form>
+</header>
+
+<main>
+
+    <h2>Admin Dashboard</h2>
+
+    <p>
+        Welcome, {{ g.admin["name"] }}.
+        Manage users and property visits.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="cards">
+
+        <div class="card">
+            <p>Total Registered Users</p>
+            <h1>{{ total_users }}</h1>
+        </div>
+
+        <div class="card">
+            <p>Total Rental Properties</p>
+            <h1>{{ total_properties }}</h1>
+        </div>
+
+        <div class="card">
+            <p>Total Property Visit Bookings</p>
+            <h1>{{ total_visits }}</h1>
+        </div>
+
+        <div class="card">
+            <p>Pending Visit Requests</p>
+            <h1>{{ pending_visits }}</h1>
+        </div>
+
+    </section>
+
+    <h3>Property Visitor Details</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Visitor Name</th>
+                    <th>Email</th>
+                    <th>Property</th>
+                    <th>Visit Date</th>
+                    <th>Visit Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for visitor in visitors %}
+                <tr>
+                    <td>{{ visitor["visitor_name"] }}</td>
+                    <td>{{ visitor["visitor_email"] }}</td>
+                    <td>{{ visitor["property_name"] }}</td>
+                    <td>{{ visitor["visit_date"] }}</td>
+                    <td>{{ visitor["visit_time"] }}</td>
+
+                    <td class="status">
+                        {{ visitor["status"] }}
+                    </td>
+
+                    <td>
+                        {% if visitor["status"] == "pending" %}
+
+                        <div class="actions">
+
+                            <form method="POST"
+                                action="{{ url_for(
+                                    'admin_decide_visit_request',
+                                    visit_type=visitor['visit_type'],
+                                    visit_id=visitor['visit_id']
+                                ) }}">
+
+                                <input type="hidden"
+                                    name="decision"
+                                    value="accepted">
+
+                                <button class="accept" type="submit">
+                                    Accept
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                action="{{ url_for(
+                                    'admin_decide_visit_request',
+                                    visit_type=visitor['visit_type'],
+                                    visit_id=visitor['visit_id']
+                                ) }}">
+
+                                <input type="hidden"
+                                    name="decision"
+                                    value="rejected">
+
+                                <button class="reject" type="submit">
+                                    Reject
+                                </button>
+                            </form>
+
+                        </div>
+
+                        {% else %}
+                            <span class="processed">
+                                {{ visitor["status"] }}
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty">
+                        No property visit bookings yet.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+</body>
+</html>
+```

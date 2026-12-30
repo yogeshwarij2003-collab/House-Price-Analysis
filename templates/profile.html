@@ -1,0 +1,257 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile | HousePrice AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #11110f;
+    --surface: #1e1e1a;
+    --surface-light: #25251f;
+    --gold: #c9a45c;
+    --gold-light: #e0c17e;
+    --text: #f5f3ed;
+    --muted: #a5a194;
+    --border: #35342c;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+header {
+    background: #171714;
+    color: var(--text);
+    padding: 22px 8%;
+    border-bottom: 1px solid var(--border);
+}
+
+header h2 {
+    margin: 0;
+    color: var(--text);
+}
+
+header span {
+    color: var(--gold);
+}
+
+.container {
+    max-width: 750px;
+    margin: 45px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 35px rgba(0,0,0,.25);
+}
+
+h1 {
+    margin-top: 0;
+    color: var(--gold);
+}
+
+.subtitle {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.info {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+.info strong {
+    color: var(--gold-light);
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    background: #171714;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--gold);
+}
+
+input::placeholder {
+    color: #858174;
+}
+
+button {
+    margin-top: 20px;
+    padding: 13px 22px;
+    background: var(--gold);
+    color: #171714;
+    border: 0;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+button:hover {
+    background: var(--gold-light);
+}
+
+.links {
+    margin-top: 25px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+a {
+    color: var(--gold-light);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.message {
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 7px;
+    background: #30221f;
+    border: 1px solid #5c4930;
+    color: #e6b5a5;
+}
+
+.message.success {
+    background: #1e3024;
+    border-color: #365b40;
+    color: #a9d6b2;
+}
+
+.hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+@media(max-width: 600px) {
+    .container {
+        margin: 25px auto;
+    }
+
+    .card {
+        padding: 23px 18px;
+    }
+
+    .links {
+        gap: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>HousePrice <span>AI</span></h2>
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h1>My Profile</h1>
+
+<p class="subtitle">
+    Manage your HousePrice AI account.
+</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="message {{ category }}">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<div class="info">
+    <strong>Email Address:</strong><br>
+    {{ profile_user.email }}
+</div>
+
+<div class="info">
+    <strong>Saved Properties:</strong><br>
+    {{ saved_count }}
+</div>
+
+<form method="POST" action="{{ url_for('profile') }}">
+
+    <label for="name">Your Name</label>
+
+    <input type="text"
+           id="name"
+           name="name"
+           value="{{ profile_user.name }}"
+           minlength="2"
+           required>
+
+    <label for="phone">Mobile Number</label>
+
+    <input type="tel"
+           id="phone"
+           name="phone"
+           value="{{ profile_user.phone or '' }}"
+           pattern="[0-9]{10}"
+           maxlength="10"
+           placeholder="Enter 10-digit mobile number">
+
+    <p class="hint">
+        Your number will only be shared with customers after you accept their property visit request.
+    </p>
+
+    <button type="submit">Update Profile</button>
+
+</form>
+
+<div class="links">
+    <a href="{{ url_for('home') }}">Dashboard</a>
+    <a href="{{ url_for('properties') }}">Explore Properties</a>
+    <a href="{{ url_for('saved_properties') }}">Saved Properties</a>
+    <a href="{{ url_for('my_rentals') }}">My Rentals</a>
+    <a href="{{ url_for('owner_visit_requests') }}">Visit Requests</a>
+</div>
+
+</div>
+</div>
+
+</body>
+</html>
+```

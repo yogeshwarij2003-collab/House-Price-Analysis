@@ -1,0 +1,1262 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HousePrice AI | Smart Real Estate Intelligence</title>
+
+<style>
+:root {
+    --navy: #061a38;
+    --navy2: #0b2852;
+    --navy3: #102f5d;
+    --gold: #ffc928;
+    --gold2: #ffdb62;
+    --white: #ffffff;
+    --muted: #b7c7df;
+    --line: rgba(255,255,255,.13);
+    --panel: #10294e;
+    --shadow: 0 12px 35px rgba(0,0,0,.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    line-height: 1.55;
+}
+
+a { text-decoration: none; color: inherit; }
+
+button, input { font: inherit; }
+
+/* NAVIGATION */
+
+.topbar {
+    min-height: 76px;
+    padding: 12px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: #04152f;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 22px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: var(--gold);
+    color: var(--navy);
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+}
+
+.brand-name span { color: var(--gold); }
+
+.brand small {
+    display: block;
+    color: #bdcce0;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .4px;
+}
+
+.navlinks {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: 700;
+    color: #e3eaf5;
+}
+
+.navlinks a:hover { color: var(--gold); }
+
+.navlinks .nav-auth {
+    border: 1px solid #d9e3f2;
+    padding: 9px 15px;
+    border-radius: 9px;
+}
+
+.navlinks .register-link {
+    background: var(--gold);
+    color: #071a36;
+    border-color: var(--gold);
+}
+
+.logout-form { margin: 0; }
+
+.logout-btn {
+    background: #d84c4c;
+    border: 0;
+    color: white;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* HERO */
+
+.hero {
+    min-height: 420px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 55px 5%;
+    background:
+        linear-gradient(90deg,
+            rgba(3,20,46,.99) 0%,
+            rgba(3,20,46,.94) 36%,
+            rgba(3,20,46,.40) 68%,
+            rgba(3,20,46,.12) 100%),
+        url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85")
+        center/cover no-repeat;
+}
+
+.hero-content {
+    width: 100%;
+    max-width: 1220px;
+    margin: auto;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-tag {
+    display: inline-block;
+    color: var(--gold);
+    border: 1px solid rgba(255,201,40,.45);
+    background: rgba(255,201,40,.08);
+    border-radius: 30px;
+    padding: 7px 14px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 5.2vw, 65px);
+    line-height: 1.08;
+    letter-spacing: -1.8px;
+    max-width: 650px;
+    margin: 22px 0 18px;
+}
+
+.hero h1 span { color: var(--gold); }
+
+.hero p {
+    max-width: 570px;
+    color: #d4deed;
+    font-size: 16px;
+}
+
+.location-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.location-btn {
+    border: 1px solid #6480a5;
+    background: rgba(5,28,60,.72);
+    color: white;
+    border-radius: 30px;
+    padding: 10px 17px;
+    font-size: 13px;
+    font-weight: 750;
+    transition: .2s;
+}
+
+.location-btn:hover,
+.location-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--navy);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+.btn-gold:hover { background: var(--gold2); }
+
+.btn-outline {
+    border-color: #8ca1bd;
+    color: white;
+    background: rgba(255,255,255,.05);
+}
+
+/* TRUST / PROJECT STATS */
+
+.stats-strip {
+    background: #08234a;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 20px 5%;
+}
+
+.stats-inner {
+    max-width: 1220px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 20px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    border-right: 1px solid #607795;
+}
+
+.stat:last-child { border: 0; }
+
+.stat-icon {
+    color: var(--gold);
+    font-size: 31px;
+}
+
+.stat-label {
+    color: #d2dced;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.stat-value {
+    color: var(--gold);
+    font-size: 23px;
+    font-weight: 900;
+}
+
+/* MAIN LAYOUT */
+
+.wrap {
+    max-width: 1280px;
+    margin: auto;
+    padding: 48px 5% 65px;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.section-kicker {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.section-head h2 {
+    font-size: 27px;
+    letter-spacing: -.5px;
+    margin-top: 5px;
+}
+
+.sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.section-link {
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    border-radius: 25px;
+    padding: 8px 15px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* DATASET CARDS */
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 16px;
+    margin-bottom: 45px;
+}
+
+.kpi {
+    background: linear-gradient(145deg,#102e58,#0b2244);
+    border: 1px solid #294c78;
+    border-radius: 14px;
+    padding: 21px;
+    box-shadow: var(--shadow);
+}
+
+.kpi-icon {
+    color: var(--gold);
+    font-size: 23px;
+}
+
+.kpi-label {
+    color: #c2d0e3;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.kpi-value {
+    color: var(--gold);
+    font-size: 25px;
+    font-weight: 900;
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+.kpi-foot {
+    color: #91a7c3;
+    font-size: 11px;
+}
+
+/* ANALYTICS */
+
+.grid2 {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    margin-bottom: 42px;
+}
+
+.panel {
+    background: linear-gradient(145deg,#102b51,#0b2040);
+    border: 1px solid #294b75;
+    border-radius: 15px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.panel-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.panel-title h3 { font-size: 16px; }
+
+.panel-title p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.pill {
+    color: var(--gold);
+    border: 1px solid rgba(255,201,40,.4);
+    border-radius: 25px;
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.chart {
+    height: 220px;
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    padding: 12px 5px 0;
+    border-bottom: 1px solid #45617f;
+}
+
+.bar-wrap {
+    height: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.bar {
+    width: min(100%,42px);
+    min-height: 4px;
+    border-radius: 7px 7px 2px 2px;
+    background: linear-gradient(180deg,#ffe17a,#e6a900);
+    transition: .2s;
+}
+
+.bar:hover { filter: brightness(1.2); }
+
+.bar-label {
+    font-size: 10px;
+    color: #b5c4d8;
+    white-space: nowrap;
+}
+
+.bar-value {
+    font-size: 10px;
+    color: var(--gold);
+}
+
+.insight-list {
+    display: grid;
+    gap: 15px;
+}
+
+.insight {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.insight:last-child {
+    border: 0;
+    padding-bottom: 0;
+}
+
+.insight-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(255,201,40,.13);
+    color: var(--gold);
+    font-weight: 900;
+}
+
+.insight strong {
+    display: block;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.insight small {
+    color: #9fb1c9;
+    font-size: 11px;
+}
+
+/* PERFORMANCE */
+
+.performance-section { margin-bottom: 44px; }
+
+.performance-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 16px;
+}
+
+.performance-card {
+    background: linear-gradient(145deg,#102e58,#0b2244);
+    border: 1px solid #294c78;
+    border-radius: 14px;
+    padding: 23px;
+}
+
+.performance-label {
+    color: #c2d0e3;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.performance-value {
+    color: var(--gold);
+    font-size: 28px;
+    font-weight: 900;
+    margin: 8px 0 3px;
+}
+
+.performance-foot {
+    color: #91a7c3;
+    font-size: 11px;
+}
+
+.performance-note {
+    color: #aabbd1;
+    font-size: 12px;
+    margin-top: 16px;
+    line-height: 1.7;
+}
+
+/* PROPERTY EXPLORER FEATURE */
+
+.explorer-banner {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 25px;
+    align-items: center;
+    background: linear-gradient(110deg,#102d57,#071b38);
+    border: 1px solid #294c78;
+    border-radius: 17px;
+    padding: 28px;
+    margin: 0 0 44px;
+    overflow: hidden;
+}
+
+.explorer-banner h2 {
+    font-size: 25px;
+    margin: 9px 0;
+}
+
+.explorer-banner p {
+    color: #c2d0e3;
+    font-size: 13px;
+    max-width: 480px;
+}
+
+.explorer-image {
+    min-height: 190px;
+    border-radius: 12px;
+    background:
+        linear-gradient(0deg,rgba(3,20,46,.12),rgba(3,20,46,.12)),
+        url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80")
+        center/cover no-repeat;
+}
+
+/* PREDICTION */
+
+.prediction-section {
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    gap: 20px;
+    align-items: stretch;
+}
+
+.prediction-intro {
+    background:
+        linear-gradient(145deg,rgba(5,25,54,.93),rgba(13,57,88,.94)),
+        url("https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=80")
+        center/cover;
+    border: 1px solid #345477;
+    border-radius: 17px;
+    padding: 32px;
+}
+
+.prediction-intro h2 {
+    font-size: 29px;
+    line-height: 1.2;
+    margin: 16px 0 12px;
+}
+
+.prediction-intro p {
+    color: #c2d0e3;
+    font-size: 13px;
+}
+
+.feature-list {
+    display: grid;
+    gap: 13px;
+    margin-top: 27px;
+}
+
+.feature-list div {
+    font-size: 12px;
+    color: #e0eaf3;
+}
+
+.check {
+    color: var(--gold);
+    font-weight: 900;
+    margin-right: 7px;
+}
+
+.prediction-card {
+    background: linear-gradient(145deg,#102b51,#0b2040);
+    border: 1px solid #294b75;
+    border-radius: 15px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+}
+
+.prediction-card h3 { font-size: 19px; }
+
+.prediction-card .sub { margin-bottom: 22px; }
+
+.fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.field.full { grid-column: 1/-1; }
+
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 7px;
+    color: #e0e8f3;
+}
+
+input {
+    width: 100%;
+    border: 1px solid #49617f;
+    border-radius: 9px;
+    padding: 13px 14px;
+    font-size: 14px;
+    color: white;
+    background: #071b37;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(255,201,40,.12);
+}
+
+input::placeholder { color: #8296b2; }
+
+.predict-btn {
+    width: 100%;
+    margin-top: 19px;
+    background: var(--gold);
+    color: var(--navy);
+    border: 0;
+}
+
+.predict-btn:hover { background: var(--gold2); }
+
+.result {
+    margin-top: 20px;
+    background: rgba(255,201,40,.10);
+    border: 1px solid rgba(255,201,40,.4);
+    border-radius: 13px;
+    padding: 18px;
+}
+
+.result-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.result-price {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--gold);
+    margin: 5px 0;
+}
+
+.result-note {
+    font-size: 11px;
+    color: #c2d0e3;
+}
+
+.error {
+    margin-top: 15px;
+    background: #542a35;
+    color: #ffd7dc;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.disclaimer {
+    font-size: 11px;
+    color: #9aacc4;
+    margin-top: 14px;
+    line-height: 1.6;
+}
+
+/* FOOTER */
+
+.footer {
+    background: #031329;
+    border-top: 1px solid var(--line);
+    color: #9eafc3;
+    padding: 27px 5%;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.footer b { color: var(--gold); }
+
+/* RESPONSIVE */
+
+@media(max-width:950px) {
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .navlinks { gap: 13px; }
+
+    .kpis { grid-template-columns: repeat(2,1fr); }
+
+    .grid2,
+    .prediction-section,
+    .explorer-banner {
+        grid-template-columns: 1fr;
+    }
+
+    .explorer-image { min-height: 220px; }
+
+    .performance-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width:560px) {
+    .topbar { padding: 14px 18px; }
+
+    .brand { font-size: 19px; }
+
+    .navlinks {
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .hero {
+        padding: 45px 20px;
+        min-height: 440px;
+        background-position: 60% center;
+    }
+
+    .hero h1 { font-size: 39px; }
+
+    .hero p { font-size: 14px; }
+
+    .stats-inner {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .stat {
+        justify-content: flex-start;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+    }
+
+    .stat:last-child {
+        border: 0;
+        padding-bottom: 0;
+    }
+
+    .wrap { padding: 32px 17px 48px; }
+
+    .kpis { gap: 10px; }
+
+    .kpi { padding: 15px; }
+
+    .kpi-value { font-size: 21px; }
+
+    .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .panel,
+    .prediction-card { padding: 18px; }
+
+    .fields { grid-template-columns: 1fr; }
+
+    .field.full { grid-column: auto; }
+
+    .prediction-intro { padding: 24px; }
+
+    .chart { gap: 5px; }
+
+    .bar-label { font-size: 8px; }
+
+    .footer { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a class="brand" href="#home">
+        <span class="brand-icon">⌂</span>
+        <span class="brand-name">
+            HousePrice <span>AI</span>
+            <small>Smart Insights. Better Decisions.</small>
+        </span>
+    </a>
+
+    <nav class="navlinks">
+        <a href="#home">⌂ Home</a>
+        <a href="{{ url_for('properties') }}">▦ Properties</a>
+        <a href="#analytics">▥ Analytics</a>
+        <a href="#prediction">↗ Price Prediction</a>
+
+        {% if current_user %}
+            <a href="{{ url_for('profile') }}" class="nav-auth">My Profile</a>
+            <a href="{{ url_for('saved_properties') }}" class="nav-auth">Saved Properties</a>
+
+            <form method="POST" action="{{ url_for('logout') }}" class="logout-form">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="nav-auth">Login</a>
+            <a href="{{ url_for('register') }}" class="nav-auth register-link">Register</a>
+        {% endif %}
+    </nav>
+
+</header>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+    <div class="hero-content">
+
+        <span class="hero-tag">✦ Intelligent Real Estate Insights</span>
+
+        <h1>
+            Find Your Dream Home
+            <br>with <span>AI</span>
+        </h1>
+
+        <p>
+            Explore property information, understand housing market trends,
+            and predict house prices with the power of Artificial Intelligence.
+        </p>
+
+        <div class="hero-actions">
+            <a class="btn btn-gold" href="{{ url_for('properties') }}">
+                Explore Properties ↗
+            </a>
+
+            <a class="btn btn-outline" href="#prediction">
+                Predict House Price
+            </a>
+        </div>
+
+        <div class="location-list">
+            <a class="location-btn active" href="{{ url_for('properties') }}">📍 Chennai</a>
+            <a class="location-btn" href="{{ url_for('properties') }}">📍 Bangalore</a>
+            <a class="location-btn" href="{{ url_for('properties') }}">📍 Mumbai</a>
+            <a class="location-btn" href="{{ url_for('properties') }}">📍 Coimbatore</a>
+        </div>
+
+    </div>
+</section>
+
+<!-- PROJECT STATISTICS -->
+
+<section class="stats-strip">
+    <div class="stats-inner">
+
+        <div class="stat">
+            <div class="stat-icon">⌂</div>
+            <div>
+                <div class="stat-label">Training Properties</div>
+                <div class="stat-value">{{ '{:,}'.format(metrics.records) }}</div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-icon">↗</div>
+            <div>
+                <div class="stat-label">Model R² Score</div>
+                <div class="stat-value">89.37%</div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-icon">✦</div>
+            <div>
+                <div class="stat-label">AI Algorithm</div>
+                <div class="stat-value">Random Forest</div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<main class="wrap">
+
+    <!-- DATASET OVERVIEW -->
+
+    <section>
+        <div class="section-head">
+            <div>
+                <div class="section-kicker">Executive Snapshot</div>
+                <h2>Dataset at a Glance</h2>
+                <p class="sub">Key indicators calculated from the training dataset.</p>
+            </div>
+
+            <span class="pill">● DATA LOADED</span>
+        </div>
+
+        <div class="kpis">
+
+            <article class="kpi">
+                <div class="kpi-icon">▦</div>
+                <div class="kpi-label">Training Properties</div>
+                <div class="kpi-value">{{ '{:,}'.format(metrics.records) }}</div>
+                <div class="kpi-foot">Ames Housing records</div>
+            </article>
+
+            <article class="kpi">
+                <div class="kpi-icon">₹</div>
+                <div class="kpi-label">Average Sale Price</div>
+                <div class="kpi-value">{{ metrics.average|inr }}</div>
+                <div class="kpi-foot">Mean target value</div>
+            </article>
+
+            <article class="kpi">
+                <div class="kpi-icon">◈</div>
+                <div class="kpi-label">Median Sale Price</div>
+                <div class="kpi-value">{{ metrics.median|inr }}</div>
+                <div class="kpi-foot">Middle property value</div>
+            </article>
+
+            <article class="kpi">
+                <div class="kpi-icon">▤</div>
+                <div class="kpi-label">Input Variables</div>
+                <div class="kpi-value">{{ metrics.features }}</div>
+                <div class="kpi-foot">Predictor columns before encoding</div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- FEATURED PROPERTY EXPLORER -->
+
+    <section class="explorer-banner">
+        <div>
+            <div class="section-kicker">Property Discovery</div>
+            <h2>Explore Properties in Your Preferred Location</h2>
+            <p>
+                Discover property listings, view available photos and prices,
+                and explore locations through the Property Explorer.
+            </p>
+
+            <div class="hero-actions">
+                <a class="btn btn-gold" href="{{ url_for('properties') }}">
+                    Open Property Explorer →
+                </a>
+            </div>
+        </div>
+
+        <div class="explorer-image"></div>
+    </section>
+
+    <!-- ANALYTICS -->
+
+    <section id="analytics">
+
+        <div class="section-head">
+            <div>
+                <div class="section-kicker">Market Intelligence</div>
+                <h2>Explore the Price Landscape</h2>
+                <p class="sub">Distribution of recorded property sale prices.</p>
+            </div>
+        </div>
+
+        <div class="grid2">
+
+            <article class="panel">
+
+                <div class="panel-title">
+                    <div>
+                        <h3>Sale Price Distribution</h3>
+                        <p>Number of homes by sale-price band</p>
+                    </div>
+                    <span class="pill">INR</span>
+                </div>
+
+                <div class="chart">
+                    {% for count in price_counts %}
+                    <div class="bar-wrap">
+
+                        <span class="bar-value">{{ count }}</span>
+
+                        <div class="bar"
+                            style="height:{{ (count / (price_counts|max) * 78 + 4)|round(1) }}%"
+                            title="{{ price_labels[loop.index0] }}: {{ count }} homes">
+                        </div>
+
+                        <span class="bar-label">
+                            {{ price_labels[loop.index0] }}
+                        </span>
+
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </article>
+
+            <article class="panel">
+
+                <div class="panel-title">
+                    <div>
+                        <h3>Dataset Insights</h3>
+                        <p>Quick facts from training records</p>
+                    </div>
+                </div>
+
+                <div class="insight-list">
+
+                    <div class="insight">
+                        <span class="insight-icon">₹</span>
+                        <div>
+                            <strong>{{ metrics.minimum|inr }} – {{ metrics.maximum|inr }}</strong>
+                            <small>Observed sale-price range</small>
+                        </div>
+                    </div>
+
+                    <div class="insight">
+                        <span class="insight-icon">⌂</span>
+                        <div>
+                            <strong>{{ '{:,.0f}'.format(metrics.avg_area) }} sq ft</strong>
+                            <small>Median above-ground living area</small>
+                        </div>
+                    </div>
+
+                    <div class="insight">
+                        <span class="insight-icon">▦</span>
+                        <div>
+                            <strong>{{ metrics.bedrooms }} bedrooms · {{ metrics.bathrooms }} bathrooms</strong>
+                            <small>Median room configuration</small>
+                        </div>
+                    </div>
+
+                    <div class="insight">
+                        <span class="insight-icon">✓</span>
+                        <div>
+                            <strong>Random Forest Regressor</strong>
+                            <small>Machine-learning algorithm</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+    </section>
+
+    <!-- MODEL PERFORMANCE -->
+
+    <section id="performance" class="performance-section">
+
+        <div class="section-head">
+            <div>
+                <div class="section-kicker">Model Evaluation</div>
+                <h2>Model Performance</h2>
+                <p class="sub">Evaluation results from the held-out test dataset.</p>
+            </div>
+
+            <span class="pill">TEST RESULTS</span>
+        </div>
+
+        <div class="performance-grid">
+
+            <article class="performance-card">
+                <div class="performance-label">R² Score</div>
+                <div class="performance-value">89.37%</div>
+                <div class="performance-foot">Coefficient of determination</div>
+            </article>
+
+            <article class="performance-card">
+                <div class="performance-label">Mean Absolute Error</div>
+                <div class="performance-value">₹15,55,618</div>
+                <div class="performance-foot">Approximate average absolute prediction error</div>
+            </article>
+
+            <article class="performance-card">
+                <div class="performance-label">Algorithm</div>
+                <div class="performance-value" style="font-size:22px">Random Forest</div>
+                <div class="performance-foot">Regression model</div>
+            </article>
+
+        </div>
+
+        <p class="performance-note">
+            These metrics are from the model's held-out test split.
+            R² describes how well the model explained price variation in that
+            test dataset. MAE represents the average absolute error.
+            These results do not guarantee accuracy for individual properties
+            or other housing markets.
+        </p>
+
+    </section>
+
+    <!-- PRICE PREDICTION -->
+
+    <section id="prediction">
+
+        <div class="section-head">
+            <div>
+                <div class="section-kicker">AI Estimation Tool</div>
+                <h2>Predict Your Property Value</h2>
+                <p class="sub">Enter basic property details to generate a model estimate.</p>
+            </div>
+        </div>
+
+        <div class="prediction-section">
+
+            <aside class="prediction-intro">
+
+                <div class="hero-tag">Smart Valuation</div>
+
+                <h2>Turn Property Details into an Estimate.</h2>
+
+                <p>
+                    Use the trained Random Forest model to explore an indicative
+                    house-price estimate based on the supplied property details.
+                </p>
+
+                <div class="feature-list">
+                    <div><span class="check">✓</span> Machine-learning powered estimate</div>
+                    <div><span class="check">✓</span> Simple property input workflow</div>
+                    <div><span class="check">✓</span> Instant result on submission</div>
+                </div>
+
+            </aside>
+
+            <div class="prediction-card">
+
+                <h3>Property Information</h3>
+                <p class="sub">Provide the details below to calculate an estimate.</p>
+
+                <form method="POST" action="/" autocomplete="off">
+
+                    <div class="fields">
+
+                        <div class="field full">
+                            <label for="area">Living Area (Square Feet)</label>
+                            <input
+                                id="area"
+                                type="number"
+                                name="area"
+                                min="300"
+                                max="10000"
+                                step="1"
+                                placeholder="e.g. 1,500"
+                                value="{{ submitted.area if submitted else '' }}"
+                                required>
+                        </div>
+
+                        <div class="field">
+                            <label for="bedrooms">Bedrooms</label>
+                            <input
+                                id="bedrooms"
+                                type="number"
+                                name="bedrooms"
+                                min="0"
+                                max="10"
+                                placeholder="e.g. 3"
+                                value="{{ submitted.bedrooms if submitted else '' }}"
+                                required>
+                        </div>
+
+                        <div class="field">
+                            <label for="bathrooms">Full Bathrooms</label>
+                            <input
+                                id="bathrooms"
+                                type="number"
+                                name="bathrooms"
+                                min="0"
+                                max="8"
+                                placeholder="e.g. 2"
+                                value="{{ submitted.bathrooms if submitted else '' }}"
+                                required>
+                        </div>
+
+                    </div>
+
+                    <button class="btn predict-btn" type="submit">
+                        Generate Price Estimate →
+                    </button>
+
+                </form>
+
+                {% if prediction is not none %}
+                <div class="result">
+                    <div class="result-label">Estimated House Price</div>
+                    <div class="result-price">{{ prediction|inr }}</div>
+                    <div class="result-note">
+                        Model-generated estimate for the details submitted above.
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if error %}
+                <div class="error">{{ error }}</div>
+                {% endif %}
+
+                <p class="disclaimer">
+                    Academic demonstration only. This project uses the Ames
+                    Housing dataset, which represents properties in Ames,
+                    Iowa, USA. The prediction form accepts living area,
+                    bedrooms and full bathrooms; other model features are
+                    filled using typical values from the training dataset.
+                    The USD-based model estimate is converted to INR using
+                    a fixed demonstration rate of ₹90 per USD. This is not
+                    a live exchange rate or an estimate of actual Indian
+                    property market prices.
+                </p>
+
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div><b>HousePrice AI</b> · Smart Real Estate Intelligence</div>
+    <div>Python · Flask · Pandas · Scikit-learn · Random Forest</div>
+    <div>Academic Project Demonstration</div>
+</footer>
+
+</body>
+</html>
+```

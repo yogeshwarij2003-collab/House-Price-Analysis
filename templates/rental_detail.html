@@ -1,0 +1,82 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rental Property Details | HousePrice AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#071a35;color:#fff;padding:30px 16px}
+.container{max-width:900px;margin:auto}
+a{color:#ffd45c;text-decoration:none}
+.card{background:#10294b;border:1px solid #29476c;border-radius:16px;overflow:hidden;margin-top:22px}
+img{width:100%;height:390px;object-fit:cover;background:#183655}
+.content{padding:25px}
+h1{color:#ffd45c;margin-bottom:12px}
+.location{color:#bdcbe0;margin-bottom:15px}
+.price{font-size:27px;color:#ffd45c;font-weight:bold;margin:18px 0}
+.details{line-height:2;color:#dce7f4}
+.description{margin-top:20px;line-height:1.7;color:#dce7f4}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #49617f;background:#071a35;color:white}
+textarea{min-height:85px}
+button{margin-top:18px;padding:13px 20px;background:#f2c94c;color:#071a35;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.flash{padding:12px;background:#203e5c;border-radius:8px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="{{ url_for('rental_listings') }}">← Back to Rental Homes</a>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="flash">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<div class="card">
+<img src="{{ property.image_url }}" alt="{{ property.title }}">
+<div class="content">
+<h1>{{ property.title }}</h1>
+<p class="location">📍 {{ property.location }}</p>
+<div class="price">₹{{ "{:,.0f}".format(property.monthly_rent) }} / month</div>
+<div class="details">
+Bedrooms: {{ property.bedrooms }} BHK<br>
+Bathrooms: {{ property.bathrooms }}<br>
+Area: {{ "{:,.0f}".format(property.area_sqft) }} sq.ft<br>
+Listed by: {{ property.owner_name }}
+</div>
+
+{% if property.description %}
+<div class="description">
+<h3>About this property</h3>
+<p>{{ property.description }}</p>
+</div>
+{% endif %}
+
+{% if current_user and current_user.id != property.owner_id %}
+<h2 style="margin-top:28px;color:#ffd45c">Request a Property Visit</h2>
+<form method="POST" action="{{ url_for('book_rental_visit', property_id=property.id) }}">
+<label>Preferred Visit Date</label>
+<input type="date" name="visit_date" min="{{ now_date if now_date is defined else '' }}" required>
+
+<label>Preferred Visit Time</label>
+<input type="time" name="visit_time" min="09:00" max="18:59" required>
+
+<label>Message to Owner</label>
+<textarea name="message" maxlength="500" placeholder="Hello, I am interested in visiting this property."></textarea>
+
+<button type="submit">Send Visit Request</button>
+</form>
+{% elif not current_user %}
+<p style="margin-top:22px">Please <a href="{{ url_for('login') }}">log in</a> to request a property visit.</p>
+{% else %}
+<p style="margin-top:22px">This is your own property listing.</p>
+{% endif %}
+</div>
+</div>
+</div>
+</body>
+</html>
+```

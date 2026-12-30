@@ -1,0 +1,250 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Rental Properties | HousePrice AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #11110f;
+    color: #f5f3ed;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+h1 {
+    font-size: 30px;
+    color: #f5f3ed;
+    margin-bottom: 8px;
+}
+
+p {
+    color: #a5a194;
+}
+
+a, .btn {
+    display: inline-block;
+    text-decoration: none;
+    background: #c9a45c;
+    color: #171714;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-weight: bold;
+    border: 0;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+a:hover, .btn:hover {
+    background: #e0c17e;
+    transform: translateY(-1px);
+}
+
+nav {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: #1e1e1a;
+    border: 1px solid #35342c;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: 0.2s ease;
+}
+
+.card:hover {
+    border-color: #c9a45c;
+    transform: translateY(-3px);
+}
+
+.card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    background: #25251f;
+}
+
+.content {
+    padding: 18px;
+}
+
+.content h2 {
+    font-size: 20px;
+    color: #f5f3ed;
+    margin-bottom: 9px;
+}
+
+.content p {
+    margin: 8px 0;
+    line-height: 1.5;
+    color: #a5a194;
+}
+
+.price {
+    font-size: 22px;
+    color: #e0c17e;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.delete {
+    background: #a94442;
+    color: #fff;
+}
+
+.delete:hover {
+    background: #c75b57;
+}
+
+.empty {
+    background: #1e1e1a;
+    border: 1px solid #35342c;
+    padding: 35px;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.empty h2 {
+    color: #f5f3ed;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    header {
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div>
+        <h1>My Rental Properties</h1>
+        <p>Manage the rental properties you have listed.</p>
+    </div>
+
+    <nav>
+        <a href="{{ url_for('rental_listings') }}">Browse Rentals</a>
+        <a href="{{ url_for('add_rental') }}">+ Add Property</a>
+    </nav>
+</header>
+
+{% if listings %}
+<div class="grid">
+
+    {% for item in listings %}
+    <div class="card">
+
+        {% if item.image_url %}
+        <img src="{{ item.image_url }}" alt="Rental property">
+        {% else %}
+        <img src="https://placehold.co/600x350?text=Property" alt="Property image">
+        {% endif %}
+
+        <div class="content">
+
+            <h2>{{ item.title }}</h2>
+
+            <p>📍 {{ item.location }}</p>
+
+            <div class="price">
+                ₹{{ "{:,.0f}".format(item.monthly_rent|float) }} / month
+            </div>
+
+            <p>{{ item.bedrooms }} Bedrooms · {{ item.bathrooms }} Bathrooms</p>
+            <p>Area: {{ item.area_sqft }} sq.ft.</p>
+            <p>Status: {{ item.status }}</p>
+
+            <div class="actions">
+
+                {% if item.status == 'available' %}
+                <a href="{{ url_for('rental_detail', property_id=item.id) }}">
+                    View Property
+                </a>
+                {% endif %}
+
+                <form method="POST"
+                      action="{{ url_for('delete_rental', property_id=item.id) }}"
+                      onsubmit="return confirm('Delete this rental listing?');">
+
+                    <button class="btn delete" type="submit">
+                        Delete Listing
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty">
+    <h2>No rental properties listed yet</h2>
+
+    <p style="margin:12px 0 20px">
+        Add your first rental property to get started.
+    </p>
+
+    <a href="{{ url_for('add_rental') }}">
+        Add Rental Property
+    </a>
+</div>
+
+{% endif %}
+
+</div>
+</body>
+</html>
+```

@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Explorer | HousePrice AI</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #17243a;
+        }
+
+        header {
+            background: #101d35;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        header h2 {
+            font-size: 22px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #13b8a6;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 9px;
+        }
+
+        .heading p {
+            color: #68768a;
+            line-height: 1.6;
+        }
+
+        .search-panel {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            box-shadow: 0 5px 20px rgba(20, 40, 70, .06);
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dbe2ea;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: #13b8a6;
+        }
+
+        button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 7px;
+            background: #13b8a6;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #0e9d90;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .map-card {
+            background: white;
+            padding: 15px;
+            border-radius: 13px;
+            box-shadow: 0 5px 20px rgba(20, 40, 70, .06);
+        }
+
+        #map {
+            width: 100%;
+            height: 480px;
+            border-radius: 9px;
+            z-index: 1;
+        }
+
+        .location-info {
+            background: white;
+            margin-top: 22px;
+            padding: 23px;
+            border-radius: 13px;
+            box-shadow: 0 5px 20px rgba(20, 40, 70, .06);
+        }
+
+        .location-info h3 {
+            margin-bottom: 12px;
+        }
+
+        .location-info p {
+            color: #68768a;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .listing-section {
+            margin-top: 25px;
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 5px 20px rgba(20, 40, 70, .06);
+        }
+
+        .listing-section h2 {
+            margin-bottom: 12px;
+        }
+
+        .notice {
+            background: #fff8e8;
+            border: 1px solid #f1dfb5;
+            padding: 17px;
+            border-radius: 9px;
+            color: #75551c;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #788497;
+            font-size: 13px;
+        }
+
+        @media(max-width: 750px) {
+            .search-panel {
+                grid-template-columns: 1fr;
+            }
+
+            #map {
+                height: 380px;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>HousePrice AI</h2>
+    <a href="/">Back to Dashboard</a>
+</header>
+
+<main>
+
+    <section class="heading">
+        <h1>Property Location Explorer</h1>
+        <p>
+            Explore cities and localities through an interactive map.
+            Search for a location and view its geographical position.
+        </p>
+    </section>
+
+    <section class="search-panel">
+
+        <div>
+            <label for="locationSearch">Search Any Location</label>
+            <input
+                type="text"
+                id="locationSearch"
+                placeholder="Example: Coimbatore, Tamil Nadu"
+            >
+        </div>
+
+        <div>
+            <label for="locality">Select Chennai Locality</label>
+            <select id="locality">
+                <option value="">Choose locality</option>
+                <option value="tnagar">T Nagar</option>
+                <option value="annanagar">Anna Nagar</option>
+                <option value="velachery">Velachery</option>
+                <option value="adyar">Adyar</option>
+                <option value="omr">Sholinganallur - OMR</option>
+            </select>
+        </div>
+
+        <button id="searchButton" onclick="searchAnyLocation()">
+            Search Location
+        </button>
+
+    </section>
+
+    <section class="map-card">
+        <div id="map"></div>
+    </section>
+
+    <section class="location-info">
+        <h3>Selected Location</h3>
+        <p id="locationName">Chennai, Tamil Nadu, India</p>
+        <p id="coordinates">
+            Latitude: 13.0827 | Longitude: 80.2707
+        </p>
+    </section>
+
+    <section class="listing-section">
+        <h2>Property Listings</h2>
+
+        <p>
+            Verified property information, photographs and prices
+            will be displayed here after connecting an authorized
+            real-estate listing data source.
+        </p>
+
+        <div class="notice">
+            <strong>Listing source not connected yet.</strong><br>
+            This map currently provides location search only.
+            No sample or invented properties are presented as real listings.
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    HousePrice AI | Property Location Explorer
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const map = L.map("map").setView(
+        [13.0827, 80.2707],
+        11
+    );
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }
+    ).addTo(map);
+
+    let currentMarker = L.marker(
+        [13.0827, 80.2707]
+    ).addTo(map);
+
+    const locations = {
+        tnagar: {
+            name: "T Nagar, Chennai, Tamil Nadu, India",
+            lat: 13.0418,
+            lng: 80.2341
+        },
+
+        annanagar: {
+            name: "Anna Nagar, Chennai, Tamil Nadu, India",
+            lat: 13.0850,
+            lng: 80.2101
+        },
+
+        velachery: {
+            name: "Velachery, Chennai, Tamil Nadu, India",
+            lat: 12.9750,
+            lng: 80.2212
+        },
+
+        adyar: {
+            name: "Adyar, Chennai, Tamil Nadu, India",
+            lat: 13.0067,
+            lng: 80.2570
+        },
+
+        omr: {
+            name: "Sholinganallur, Chennai, Tamil Nadu, India",
+            lat: 12.9010,
+            lng: 80.2279
+        }
+    };
+
+    function selectLocation(name, lat, lng) {
+        map.setView([lat, lng], 14);
+
+        currentMarker.setLatLng([lat, lng]);
+        currentMarker.bindPopup(name).openPopup();
+
+        document.getElementById("locationName").textContent = name;
+
+        document.getElementById("coordinates").textContent =
+            "Latitude: " + lat.toFixed(5) +
+            " | Longitude: " + lng.toFixed(5);
+    }
+
+    document.getElementById("locality").addEventListener(
+        "change",
+        function() {
+            const selected = locations[this.value];
+
+            if (selected) {
+                selectLocation(
+                    selected.name,
+                    selected.lat,
+                    selected.lng
+                );
+            }
+        }
+    );
+
+    async function searchAnyLocation() {
+        const input = document.getElementById("locationSearch");
+        const button = document.getElementById("searchButton");
+        const query = input.value.trim();
+
+        if (!query) {
+            alert("Please enter a location name.");
+            input.focus();
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Searching...";
+
+        try {
+            const url =
+                "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+                encodeURIComponent(query);
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Location service unavailable");
+            }
+
+            const results = await response.json();
+
+            if (!results.length) {
+                alert("Location not found. Try another location name.");
+                return;
+            }
+
+            const place = results[0];
+            const lat = Number(place.lat);
+            const lng = Number(place.lon);
+
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                throw new Error("Invalid location coordinates");
+            }
+
+            selectLocation(
+                place.display_name,
+                lat,
+                lng
+            );
+
+            document.getElementById("locality").value = "";
+
+        } catch (error) {
+            alert(
+                "Unable to search location. Please check your internet connection and try again."
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = "Search Location";
+        }
+    }
+
+    document.getElementById("locationSearch").addEventListener(
+        "keydown",
+        function(event) {
+            if (event.key === "Enter") {
+                searchAnyLocation();
+            }
+        }
+    );
+
+    map.on("click", function(event) {
+        const lat = event.latlng.lat;
+        const lng = event.latlng.lng;
+
+        selectLocation(
+            "Selected Map Location",
+            lat,
+            lng
+        );
+    });
+</script>
+
+</body>
+</html>

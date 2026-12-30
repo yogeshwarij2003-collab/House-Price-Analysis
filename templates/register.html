@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | HousePrice AI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    background: #061a38;
+    color: white;
+    padding: 20px;
+}
+.card {
+    width: 100%;
+    max-width: 440px;
+    background: #0c2548;
+    padding: 35px;
+    border-radius: 16px;
+    border: 1px solid #385477;
+}
+h1 { text-align: center; }
+h1 span { color: #ffc928; }
+p { text-align: center; color: #bdcde0; }
+label {
+    display: block;
+    margin: 16px 0 7px;
+    font-weight: bold;
+}
+input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    border: 1px solid #506987;
+    background: #071a34;
+    color: white;
+}
+button {
+    width: 100%;
+    margin-top: 23px;
+    padding: 14px;
+    border: 0;
+    border-radius: 7px;
+    background: #ffc928;
+    color: #061a38;
+    font-weight: bold;
+    cursor: pointer;
+}
+a { color: #ffc928; text-decoration: none; }
+.message {
+    padding: 10px;
+    margin: 10px 0;
+    background: #542a35;
+    border-radius: 6px;
+}
+.message.success { background: #164b3c; }
+.footer { margin-top: 22px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>HousePrice <span>AI</span></h1>
+    <p>Create your account</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="message {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('register') }}">
+        <label>Full Name</label>
+        <input type="text" name="name" minlength="2" required>
+
+        <label>Gmail Address</label>
+        <input type="email" name="email"
+               pattern="[A-Za-z0-9._%+-]+@gmail\.com" required>
+
+        <label>Password</label>
+        <input type="password" name="password" minlength="8" required>
+
+        <label>Confirm Password</label>
+        <input type="password" name="confirm_password"
+               minlength="8" required>
+
+        <button type="submit">Create Account</button>
+    </form>
+
+    <div class="footer">
+        Already registered? <a href="{{ url_for('login') }}">Login</a>
+        <p><a href="{{ url_for('home') }}">Back to Home</a></p>
+    </div>
+</div>
+</body>
+</html>

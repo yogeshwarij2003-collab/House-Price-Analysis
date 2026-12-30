@@ -1,0 +1,38 @@
+# Python virtual environments
+.venv/
+.venv312/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Database files - do not upload
+*.db
+*.sqlite
+*.sqlite3
+
+# Secret environment variables
+.env
+.env.*
+!.env.example
+
+# Backup files
+Old_Files_Backup/
+*_backup_*.py
+*_backup_*.html
+
+# Logs and temporary files
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+.idea/
+
+# User uploaded private files
+uploads/
+user_uploads/

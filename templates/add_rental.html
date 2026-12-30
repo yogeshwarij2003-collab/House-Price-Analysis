@@ -1,0 +1,81 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Rental Property | HousePrice AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#071a35;color:#fff;min-height:100vh;padding:35px 15px}
+.container{max-width:760px;margin:auto;background:#10294b;padding:32px;border-radius:18px;border:1px solid #29476c}
+h1{font-size:28px;margin-bottom:10px;color:#ffd45c}
+.subtitle{color:#bdcbe0;margin-bottom:25px;line-height:1.5}
+label{display:block;margin:17px 0 8px;font-weight:bold;color:#e7eef8}
+input,textarea{width:100%;padding:13px;border-radius:9px;border:1px solid #49617f;background:#071a35;color:white;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid #e9bd45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+button{margin-top:25px;width:100%;padding:15px;border:0;border-radius:9px;background:#f2c94c;color:#071a35;font-size:16px;font-weight:bold;cursor:pointer}
+button:hover{background:#ffdc75}
+.links{display:flex;flex-wrap:wrap;gap:15px;margin-top:22px}
+a{color:#ffd45c;text-decoration:none}
+.flash{padding:12px;margin:12px 0;background:#203e5c;border-radius:8px}
+@media(max-width:550px){.grid{grid-template-columns:1fr}.container{padding:22px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>List Your Property for Rent</h1>
+<p class="subtitle">Share your vacant property with people looking for a rental home.</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="flash">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('add_rental') }}" enctype="multipart/form-data">
+<label>Property Title *</label>
+<input type="text" name="title" placeholder="Example: 2 BHK Apartment" maxlength="150" required>
+
+<label>Location *</label>
+<input type="text" name="location" placeholder="Area, City" maxlength="250" required>
+
+<label>Description</label>
+<textarea name="description" placeholder="Describe your property and facilities..." maxlength="2000"></textarea>
+
+<div class="grid">
+<div>
+<label>Monthly Rent (₹) *</label>
+<input type="number" name="monthly_rent" min="500" max="10000000" step="1" placeholder="15000" required>
+</div>
+<div>
+<label>Area (sq.ft) *</label>
+<input type="number" name="area_sqft" min="100" max="50000" step="1" placeholder="1000" required>
+</div>
+<div>
+<label>Bedrooms (BHK) *</label>
+<input type="number" name="bedrooms" min="0" max="15" step="1" placeholder="2" required>
+</div>
+<div>
+<label>Bathrooms *</label>
+<input type="number" name="bathrooms" min="0" max="15" step="1" placeholder="2" required>
+</div>
+</div>
+
+<label>Property Photo (JPG, PNG or WEBP) *</label>
+<input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp" required>
+
+<button type="submit">Publish Rental Property</button>
+</form>
+
+<div class="links">
+<a href="{{ url_for('rental_listings') }}">Browse Rentals</a>
+<a href="{{ url_for('my_rentals') }}">My Properties</a>
+<a href="{{ url_for('home') }}">Home</a>
+</div>
+</div>
+</body>
+</html>
+```

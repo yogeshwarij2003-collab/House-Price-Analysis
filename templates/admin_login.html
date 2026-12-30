@@ -1,0 +1,79 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | AI HousePrice</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #061a38, #102f5d);
+            color: white;
+        }
+        .login-card {
+            width: 90%;
+            max-width: 420px;
+            padding: 38px;
+            background: #0b2852;
+            border: 1px solid #b99138;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px #0006;
+        }
+        h2 { color: #ffc928; text-align: center; }
+        p { text-align: center; color: #c4d0df; }
+        label { display: block; margin: 18px 0 8px; }
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #526987;
+            border-radius: 8px;
+            background: #061a38;
+            color: white;
+        }
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            border: 0;
+            border-radius: 8px;
+            background: #ffc928;
+            color: #061a38;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .back { display: block; margin-top: 20px; color: #ffc928; text-align: center; }
+        .message { color: #ffc6c6; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h2>Admin Login</h2>
+        <p>AI HousePrice Administration</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <label>Admin Email</label>
+            <input type="email" name="email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <button type="submit">Login as Admin</button>
+        </form>
+
+        <a class="back" href="{{ url_for('landing') }}">Back to Home</a>
+    </div>
+</body>
+</html>
