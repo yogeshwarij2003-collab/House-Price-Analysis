@@ -1,304 +1,50 @@
-```html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Owner Visit Requests | HousePrice AI</title>
+{% extends "base_dashboard.html" %}
+{% block title %}Owner Visit Requests | HousePrice AI{% endblock %}
+{% block page_title %}Owner Visit Requests{% endblock %}
 
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-:root {
-    --bg: #11110f;
-    --surface: #1e1e1a;
-    --surface-light: #25251f;
-    --gold: #c9a45c;
-    --gold-light: #e0c17e;
-    --text: #f5f3ed;
-    --muted: #a5a194;
-    --border: #35342c;
-    --green: #3d7958;
-    --red: #923e3e;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding: 30px 20px;
-    min-height: 100vh;
-}
-
-.container {
-    max-width: 1050px;
-    margin: auto;
-}
-
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-bottom: 30px;
-    padding-bottom: 22px;
-    border-bottom: 1px solid var(--border);
-}
-
-h1 {
-    font-size: 29px;
-    color: var(--gold);
-}
-
-p {
-    color: var(--muted);
-    line-height: 1.6;
-    margin: 8px 0;
-}
-
-a, .btn {
-    display: inline-block;
-    text-decoration: none;
-    background: var(--gold);
-    color: #171714;
-    padding: 11px 16px;
-    border-radius: 8px;
-    font-weight: bold;
-    border: 0;
-    cursor: pointer;
-    transition: 0.2s ease;
-}
-
-a:hover, .btn:hover {
-    background: var(--gold-light);
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 18px;
-}
-
-.card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 22px;
-    transition: 0.2s ease;
-}
-
-.card:hover {
-    border-color: var(--gold);
-    transform: translateY(-2px);
-}
-
-.card h2 {
-    font-size: 20px;
-    color: var(--gold);
-    margin-bottom: 15px;
-}
-
-.card p {
-    margin: 12px 0;
-    overflow-wrap: anywhere;
-}
-
-.card strong {
-    color: var(--gold-light);
-}
-
-.status {
-    display: inline-block;
-    padding: 8px 13px;
-    border-radius: 7px;
-    background: var(--surface-light);
-    border: 1px solid var(--border);
-    color: var(--gold-light);
-    font-weight: bold;
-    margin: 12px 0;
-    text-transform: capitalize;
-}
-
-.actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 15px;
-}
-
-.reject {
-    background: var(--red);
-    color: white;
-}
-
-.reject:hover {
-    background: #aa5050;
-}
-
-.empty {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 35px;
-    border-radius: 14px;
-    text-align: center;
-}
-
-.empty h2 {
-    color: var(--gold);
-    margin-bottom: 10px;
-}
-
-.empty a {
-    margin-top: 15px;
-}
-
-nav {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-@media(max-width: 600px) {
-    body {
-        padding: 20px 14px;
-    }
-
-    h1 {
-        font-size: 24px;
-    }
-
-    .card {
-        padding: 18px;
-    }
-
-    .empty {
-        padding: 25px 15px;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-<header>
-    <div>
-        <h1>Owner Visit Requests</h1>
-        <p>
-            Review and manage requests from people interested in your rental properties.
-        </p>
-    </div>
-
-    <nav>
-        <a href="{{ url_for('my_rentals') }}">My Properties</a>
-        <a href="{{ url_for('home') }}">Dashboard</a>
-    </nav>
-</header>
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:22px;">
+  <div>
+    <h2 style="margin:0 0 4px;">Owner Visit Requests</h2>
+    <p style="margin:0;">Review and manage requests from people interested in your rental properties.</p>
+  </div>
+  <a href="{{ url_for('my_rentals') }}" class="hp-btn hp-btn-secondary hp-btn-sm">My Rental Properties</a>
+</div>
 
 {% if visits %}
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px;">
+    {% for visit in visits %}
+      <div class="hp-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:18px;">{{ visit.property_title }}</h3>
+          <span class="hp-badge {% if visit.status == 'accepted' %}hp-badge-emerald{% endif %}">{{ visit.status|capitalize }}</span>
+        </div>
+        <p style="margin:4px 0; font-size:13px;"><strong>Location:</strong> {{ visit.property_location }}</p>
+        <p style="margin:4px 0; font-size:13px;"><strong>Requested by:</strong> {{ visit.visitor_name or 'User' }}</p>
+        <p style="margin:4px 0; font-size:13px;"><strong>Visit date:</strong> {{ visit.visit_date }}</p>
+        <p style="margin:4px 0; font-size:13px;"><strong>Visit time:</strong> {{ visit.visit_time }}</p>
+        <p style="margin:4px 0 14px; font-size:13px;"><strong>Message:</strong> {{ visit.message or 'No message provided' }}</p>
 
-<div class="grid">
-
-{% for visit in visits %}
-
-<div class="card">
-
-    <h2>{{ visit.property_title }}</h2>
-
-    <p>
-        <strong>Location:</strong>
-        {{ visit.property_location }}
-    </p>
-
-    <p>
-        <strong>Requested by:</strong>
-        {{ visit.visitor_name or 'User' }}
-    </p>
-
-    <p>
-        <strong>Visit date:</strong>
-        {{ visit.visit_date }}
-    </p>
-
-    <p>
-        <strong>Visit time:</strong>
-        {{ visit.visit_time }}
-    </p>
-
-    <p>
-        <strong>Message:</strong>
-        {{ visit.message or 'No message provided' }}
-    </p>
-
-    <span class="status">
-        Status: {{ visit.status }}
-    </span>
-
-    {% if visit.status == 'pending' %}
-
-    <div class="actions">
-
-        <form method="POST"
-              action="{{ url_for('decide_visit_request', request_id=visit.id) }}">
-
-            <input type="hidden"
-                   name="decision"
-                   value="approved">
-
-            <button class="btn" type="submit">
-                Approve
-            </button>
-        </form>
-
-        <form method="POST"
-              action="{{ url_for('decide_visit_request', request_id=visit.id) }}">
-
-            <input type="hidden"
-                   name="decision"
-                   value="rejected">
-
-            <button class="btn reject" type="submit">
-                Reject
-            </button>
-        </form>
-
-    </div>
-
-    {% endif %}
-
-</div>
-
-{% endfor %}
-
-</div>
-
+        {% if visit.status == 'pending' %}
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <form method="POST" action="{{ url_for('decide_visit_request', visit_id=visit.id) }}" style="flex:1;">
+              <input type="hidden" name="decision" value="accepted">
+              <button class="hp-btn hp-btn-primary hp-btn-sm" type="submit" style="width:100%;">Accept</button>
+            </form>
+            <form method="POST" action="{{ url_for('decide_visit_request', visit_id=visit.id) }}" style="flex:1;">
+              <input type="hidden" name="decision" value="rejected">
+              <button class="hp-btn hp-btn-danger hp-btn-sm" type="submit" style="width:100%;">Reject</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
 {% else %}
-
-<div class="empty">
-
-    <h2>No visit requests received</h2>
-
-    <p>
-        When someone requests a visit to your property,
-        it will appear here.
-    </p>
-
-    <a href="{{ url_for('my_rentals') }}">
-        View My Properties
-    </a>
-
-</div>
-
+  <div class="hp-card" style="text-align:center; padding:44px 24px;">
+    <h3 style="margin-bottom:8px;">No visit requests received</h3>
+    <p style="margin:0 0 20px;">When someone requests a visit to your property, it will appear here.</p>
+    <a href="{{ url_for('my_rentals') }}" class="hp-btn hp-btn-primary">View My Properties</a>
+  </div>
 {% endif %}
-
-</div>
-
-</body>
-</html>
-```
+{% endblock %}

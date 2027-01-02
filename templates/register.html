@@ -1,101 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Create Account | HousePrice AI</title>
-<style>
-* { box-sizing: border-box; }
-body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: Arial, sans-serif;
-    background: #061a38;
-    color: white;
-    padding: 20px;
-}
-.card {
-    width: 100%;
-    max-width: 440px;
-    background: #0c2548;
-    padding: 35px;
-    border-radius: 16px;
-    border: 1px solid #385477;
-}
-h1 { text-align: center; }
-h1 span { color: #ffc928; }
-p { text-align: center; color: #bdcde0; }
-label {
-    display: block;
-    margin: 16px 0 7px;
-    font-weight: bold;
-}
-input {
-    width: 100%;
-    padding: 13px;
-    border-radius: 7px;
-    border: 1px solid #506987;
-    background: #071a34;
-    color: white;
-}
-button {
-    width: 100%;
-    margin-top: 23px;
-    padding: 14px;
-    border: 0;
-    border-radius: 7px;
-    background: #ffc928;
-    color: #061a38;
-    font-weight: bold;
-    cursor: pointer;
-}
-a { color: #ffc928; text-decoration: none; }
-.message {
-    padding: 10px;
-    margin: 10px 0;
-    background: #542a35;
-    border-radius: 6px;
-}
-.message.success { background: #164b3c; }
-.footer { margin-top: 22px; text-align: center; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | HousePrice AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <style>
+    .auth-shell { min-height: 100vh; display: grid; place-items: center; padding: 28px 18px; }
+    .auth-card { width: 100%; max-width: 460px; padding: 34px; background: var(--sidebar); }
+    .auth-field { margin-bottom: 16px; }
+    .auth-footer { margin-top: 18px; text-align: center; font-size: 14px; color: var(--muted); }
+  </style>
 </head>
 <body>
-<div class="card">
-    <h1>HousePrice <span>AI</span></h1>
-    <p>Create your account</p>
+  <div class="auth-shell">
+    <div class="hp-card auth-card">
+      <div style="display:flex; justify-content:center; margin-bottom:8px;">
+        <a class="hp-sidebar-brand" style="padding:0; border:0;" href="{{ url_for('landing') }}">
+          <span class="hp-brand-mark">HP</span>
+          <span>HousePrice <span class="gold">AI</span></span>
+        </a>
+      </div>
+      <p style="text-align:center; margin:0 0 22px; font-size:14px;">Create your HousePrice AI account</p>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% for category, message in messages %}
-        <div class="message {{ category }}">{{ message }}</div>
-      {% endfor %}
-    {% endwith %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="hp-alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
 
-    <form method="POST" action="{{ url_for('register') }}">
-        <label>Full Name</label>
-        <input type="text" name="name" minlength="2" required>
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="auth-field">
+          <label class="hp-label" for="name">Full Name</label>
+          <input class="hp-input" type="text" id="name" name="name" minlength="2" placeholder="Enter your full name" required>
+        </div>
+        <div class="auth-field">
+          <label class="hp-label" for="email">Gmail Address</label>
+          <input class="hp-input" type="email" id="email" name="email" pattern="[A-Za-z0-9._%+-]+@gmail\.com" placeholder="you@gmail.com" required>
+        </div>
+        <div class="auth-field">
+          <label class="hp-label" for="phone">Phone Number</label>
+          <input class="hp-input" type="tel" id="phone" name="phone" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
+        </div>
+        <div class="auth-field">
+          <label class="hp-label" for="password">Password</label>
+          <input class="hp-input" type="password" id="password" name="password" minlength="8" placeholder="Minimum 8 characters" required>
+        </div>
+        <div class="auth-field">
+          <label class="hp-label" for="confirm_password">Confirm Password</label>
+          <input class="hp-input" type="password" id="confirm_password" name="confirm_password" minlength="8" placeholder="Re-enter your password" required>
+        </div>
+        <button type="submit" class="hp-btn hp-btn-primary" style="width:100%; margin-top:6px;">Create Account</button>
+      </form>
 
-        <label>Gmail Address</label>
-        <input type="email" name="email"
-               pattern="[A-Za-z0-9._%+-]+@gmail\.com" required>
-
-        <label>Password</label>
-        <input type="password" name="password" minlength="8" required>
-
-        <label>Confirm Password</label>
-        <input type="password" name="confirm_password"
-               minlength="8" required>
-
-        <button type="submit">Create Account</button>
-    </form>
-
-    <div class="footer">
+      <div class="auth-footer">
         Already registered? <a href="{{ url_for('login') }}">Login</a>
-        <p><a href="{{ url_for('home') }}">Back to Home</a></p>
+      </div>
+      <div class="auth-footer" style="padding-top:14px; border-top:1px solid var(--border);">
+        <a href="{{ url_for('landing') }}">&larr; Back to Home</a>
+      </div>
     </div>
-</div>
+  </div>
 </body>
 </html>

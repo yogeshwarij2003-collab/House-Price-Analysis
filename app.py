@@ -8,7 +8,10 @@ import traceback
 from functools import wraps
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
+from email.message import EmailMessage
+import hashlib
+import smtplib
 from uuid import uuid4
 from io import BytesIO
 
@@ -34,11 +37,32 @@ from reportlab.platypus import (
 # ---------------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
+
+
+def _load_env_file(env_path: Path):
+    """Load simple KEY=VALUE pairs from a local .env file without overriding existing env vars."""
+    if not env_path.is_file():
+        return
+    try:
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key:
+                os.environ.setdefault(key, value)
+    except OSError:
+        pass
+
+
+_load_env_file(BASE_DIR / ".env")
 LISTINGS_FILE = BASE_DIR / "property_listings.csv"
-DATABASE = Path("/tmp/houseprice_users.db")
+DATABASE = BASE_DIR / "houseprice_users.db"
 AVNESTER_URL = "https://api.avnester.com/public/v1/search_properties"
 
-RENTAL_UPLOAD_DIR = Path("/tmp/houseprice_uploads/rentals")
+RENTAL_UPLOAD_DIR = BASE_DIR / "static" / "uploads" / "rentals"
 RENTAL_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
@@ -97,6 +121,9 @@ def init_db():
 
         if "phone" not in columns:
             db.execute("ALTER TABLE users ADD COLUMN phone TEXT")
+
+        if "is_verified" not in columns:
+            db.execute("ALTER TABLE users ADD COLUMN is_verified INTEGER NOT NULL DEFAULT 1")
 
         db.execute("""
             CREATE TABLE IF NOT EXISTS saved_properties (
@@ -185,6 +212,30 @@ def init_db():
                 email TEXT NOT NULL UNIQUE COLLATE NOCASE,
                 password_hash TEXT NOT NULL,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                account_type TEXT NOT NULL CHECK(account_type IN ('user', 'admin')),
+                account_id INTEGER NOT NULL,
+                token_hash TEXT NOT NULL UNIQUE,
+                expires_at TEXT NOT NULL,
+                used INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS email_verification_tokens (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                token_hash TEXT NOT NULL UNIQUE,
+                expires_at TEXT NOT NULL,
+                used INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
             )
         """)
 
@@ -840,8 +891,14 @@ def home():
         )
         rent_error = "Live rental listings are temporarily unavailable."
 
+    target_template = (
+        "predict.html"
+        if request.path == "/predict" or request.method == "POST"
+        else "index.html"
+    )
+
     return render_template(
-        "index.html",
+        target_template,
         metrics=metrics,
         model_performance=model_performance,
         price_labels=price_labels,
@@ -1018,11 +1075,12 @@ def register():
         return redirect(url_for("admin_dashboard"))
 
     if getattr(g, "user", None):
-        return redirect(url_for("home"))
+        return redirect("/dashboard")
 
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
+        phone = request.form.get("phone", "").strip()
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
 
@@ -1040,6 +1098,12 @@ def register():
                 "error",
             )
 
+        elif phone and not re.fullmatch(r"[0-9]{10}", phone):
+            flash(
+                "Please enter a valid 10-digit mobile number.",
+                "error",
+            )
+
         elif len(password) < 8:
             flash(
                 "Password must contain at least 8 characters.",
@@ -1053,26 +1117,45 @@ def register():
             try:
                 cursor = get_db().execute(
                     """
-                    INSERT INTO users (name, email, password_hash)
-                    VALUES (?, ?, ?)
+                    INSERT INTO users (name, email, phone, password_hash, is_verified)
+                    VALUES (?, ?, ?, ?, 0)
                     """,
                     (
                         name,
                         email,
+                        phone or None,
                         generate_password_hash(password),
                     ),
                 )
 
                 get_db().commit()
-                session.clear()
-                session["user_id"] = cursor.lastrowid
+                new_user_id = cursor.lastrowid
 
-                flash(
-                    "Account created successfully. Welcome!",
-                    "success",
-                )
+                if smtp_is_configured():
+                    raw_token = _create_verification_token(get_db(), new_user_id)
+                    verify_url = url_for("verify_email", token=raw_token, _external=True)
+                    try:
+                        send_verification_email(email, name, verify_url)
+                        flash(
+                            "Account created! Please check your Gmail inbox (and Spam/Junk folder) "
+                            "and click the verification link before logging in.",
+                            "success",
+                        )
+                    except Exception:
+                        app.logger.exception("Failed to send verification email")
+                        flash(
+                            "Account created, but the verification email could not be sent. "
+                            "Please check your SMTP configuration.",
+                            "error",
+                        )
+                else:
+                    flash(
+                        "Account created, but SMTP email is not configured on this server. "
+                        "Configure .env to send verification emails.",
+                        "warning",
+                    )
 
-                return redirect(url_for("home"))
+                return redirect(url_for("login"))
 
             except sqlite3.IntegrityError:
                 flash(
@@ -1094,7 +1177,7 @@ def login():
         return redirect(url_for("admin_dashboard"))
 
     if getattr(g, "user", None):
-        return redirect(url_for("home"))
+        return redirect("/dashboard")
 
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
@@ -1129,6 +1212,14 @@ def login():
             if user and check_password_hash(
                 user["password_hash"], password
             ):
+                if "is_verified" in user.keys() and user["is_verified"] == 0:
+                    flash(
+                        "Please verify your email address before logging in. "
+                        "Check your Gmail inbox and Spam/Junk folder for the verification link.",
+                        "warning",
+                    )
+                    return render_template("login.html")
+
                 session.clear()
                 session["user_id"] = user["id"]
 
@@ -1139,7 +1230,7 @@ def login():
                 if next_page.startswith("/") and not next_page.startswith("//"):
                     return redirect(next_page)
 
-                return redirect(url_for("home"))
+                return redirect("/dashboard")
 
             flash("Invalid user email or password.", "error")
 
@@ -1151,6 +1242,261 @@ def login():
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     return redirect(url_for("login"))
+
+
+# ---------------------------------------------------------
+# SECURE PASSWORD RESET (USER & MAIN ADMIN)
+# ---------------------------------------------------------
+
+def smtp_is_configured():
+    return bool(
+        os.environ.get("MAIL_SERVER", "").strip()
+        and os.environ.get("MAIL_USERNAME", "").strip()
+        and os.environ.get("MAIL_PASSWORD", "").strip()
+    )
+
+
+def send_password_reset_email(to_email, reset_url, account_type):
+    server = os.environ.get("MAIL_SERVER", "").strip()
+    port = int(os.environ.get("MAIL_PORT", "587"))
+    use_tls = os.environ.get("MAIL_USE_TLS", "true").strip().lower() in ("1", "true", "yes")
+    username = os.environ.get("MAIL_USERNAME", "").strip()
+    password = os.environ.get("MAIL_PASSWORD", "").strip()
+    sender = os.environ.get("MAIL_DEFAULT_SENDER", username).strip() or username
+
+    label = "Admin" if account_type == "admin" else "User"
+    msg = EmailMessage()
+    msg["Subject"] = f"HousePrice AI – {label} Password Reset"
+    msg["From"] = sender
+    msg["To"] = to_email
+    msg.set_content(
+        f"You requested a password reset for your HousePrice AI {label} account.\n\n"
+        f"Reset link (expires in 20 minutes, single use):\n{reset_url}\n\n"
+        "If you did not request this, you can safely ignore this email."
+    )
+
+    with smtplib.SMTP(server, port, timeout=15) as smtp:
+        if use_tls:
+            smtp.starttls()
+        smtp.login(username, password)
+        smtp.send_message(msg)
+
+
+def _create_reset_token(db, account_type, account_id):
+    raw_token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    expires_at = (datetime.now(timezone.utc) + timedelta(minutes=20)).isoformat()
+
+    db.execute(
+        """
+        UPDATE password_reset_tokens
+        SET used = 1
+        WHERE account_type = ? AND account_id = ? AND used = 0
+        """,
+        (account_type, account_id),
+    )
+    db.execute(
+        """
+        INSERT INTO password_reset_tokens (account_type, account_id, token_hash, expires_at)
+        VALUES (?, ?, ?, ?)
+        """,
+        (account_type, account_id, token_hash, expires_at),
+    )
+    db.commit()
+    return raw_token
+
+
+def _handle_forgot_password(account_type):
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        if not smtp_is_configured():
+            flash(
+                "Password reset email service (SMTP) is not configured on this server. "
+                "Please set MAIL_SERVER, MAIL_USERNAME, and MAIL_PASSWORD environment variables.",
+                "warning",
+            )
+            return render_template("forgot_password.html", account_type=account_type)
+
+        db = get_db()
+        table = "admins" if account_type == "admin" else "users"
+        account = db.execute(f"SELECT id, email FROM {table} WHERE email = ?", (email,)).fetchone()
+
+        if account:
+            raw_token = _create_reset_token(db, account_type, account["id"])
+            reset_url = url_for(
+                "reset_password",
+                account_type=account_type,
+                token=raw_token,
+                _external=True,
+            )
+            try:
+                send_password_reset_email(account["email"], reset_url, account_type)
+            except Exception:
+                app.logger.exception("Failed to send password reset email")
+                flash(
+                    "Unable to send the password reset email right now. "
+                    "Please verify your SMTP configuration and try again.",
+                    "error",
+                )
+                return render_template("forgot_password.html", account_type=account_type)
+
+        flash(
+            "If that email address is registered, a password reset link has been sent.",
+            "success",
+        )
+        return redirect(url_for("login"))
+
+    return render_template("forgot_password.html", account_type=account_type)
+
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    return _handle_forgot_password("user")
+
+
+@app.route("/admin/forgot-password", methods=["GET", "POST"])
+def admin_forgot_password():
+    return _handle_forgot_password("admin")
+
+
+def _create_verification_token(db, user_id):
+    raw_token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    expires_at = (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat()
+
+    db.execute(
+        """
+        UPDATE email_verification_tokens
+        SET used = 1
+        WHERE user_id = ? AND used = 0
+        """,
+        (user_id,),
+    )
+    db.execute(
+        """
+        INSERT INTO email_verification_tokens (user_id, token_hash, expires_at)
+        VALUES (?, ?, ?)
+        """,
+        (user_id, token_hash, expires_at),
+    )
+    db.commit()
+    return raw_token
+
+
+def send_verification_email(to_email, name, verify_url):
+    server = os.environ.get("MAIL_SERVER", "").strip()
+    port = int(os.environ.get("MAIL_PORT", "587"))
+    use_tls = os.environ.get("MAIL_USE_TLS", "true").strip().lower() in ("1", "true", "yes")
+    username = os.environ.get("MAIL_USERNAME", "").strip()
+    password = os.environ.get("MAIL_PASSWORD", "").strip()
+    sender = os.environ.get("MAIL_DEFAULT_SENDER", username).strip() or username
+
+    msg = EmailMessage()
+    msg["Subject"] = "HousePrice AI – Verify Your Email Address"
+    msg["From"] = sender
+    msg["To"] = to_email
+    msg.set_content(
+        f"Hello {name},\n\n"
+        "Thank you for registering with HousePrice AI!\n\n"
+        f"Please verify your email address using this single-use link (expires in 24 hours):\n{verify_url}\n\n"
+        "If you did not create this account, you can ignore this email."
+    )
+
+    with smtplib.SMTP(server, port, timeout=15) as smtp:
+        if use_tls:
+            smtp.starttls()
+        smtp.login(username, password)
+        smtp.send_message(msg)
+
+
+@app.route("/verify-email/<token>")
+def verify_email(token):
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    db = get_db()
+    row = db.execute(
+        """
+        SELECT id, user_id, expires_at, used
+        FROM email_verification_tokens
+        WHERE token_hash = ?
+        """,
+        (token_hash,),
+    ).fetchone()
+
+    now_utc = datetime.now(timezone.utc)
+    valid = False
+    if row and row["used"] == 0:
+        try:
+            valid = datetime.fromisoformat(row["expires_at"]) > now_utc
+        except ValueError:
+            valid = False
+
+    if not valid:
+        flash("This email verification link is invalid, expired, or already used.", "error")
+        return redirect(url_for("login"))
+
+    db.execute("UPDATE users SET is_verified = 1 WHERE id = ?", (row["user_id"],))
+    db.execute("UPDATE email_verification_tokens SET used = 1 WHERE id = ?", (row["id"],))
+    db.commit()
+
+    flash("Your email has been verified! You can now log in.", "success")
+    return redirect(url_for("login"))
+
+
+@app.route("/reset-password/<account_type>/<token>", methods=["GET", "POST"])
+def reset_password(account_type, token):
+    if account_type not in ("user", "admin"):
+        flash("Invalid password reset link.", "error")
+        return redirect(url_for("login"))
+
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    db = get_db()
+    row = db.execute(
+        """
+        SELECT id, account_id, expires_at, used
+        FROM password_reset_tokens
+        WHERE account_type = ? AND token_hash = ?
+        """,
+        (account_type, token_hash),
+    ).fetchone()
+
+    now_utc = datetime.now(timezone.utc)
+    token_valid = False
+    if row and row["used"] == 0:
+        try:
+            expires_at = datetime.fromisoformat(row["expires_at"])
+            token_valid = expires_at > now_utc
+        except ValueError:
+            token_valid = False
+
+    if not token_valid:
+        flash("This password reset link is invalid, expired, or already used.", "error")
+        return redirect(
+            url_for("admin_forgot_password" if account_type == "admin" else "forgot_password")
+        )
+
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if len(password) < 8:
+            flash("Password must contain at least 8 characters.", "error")
+        elif password != confirm_password:
+            flash("Passwords do not match.", "error")
+        else:
+            table = "admins" if account_type == "admin" else "users"
+            db.execute(
+                f"UPDATE {table} SET password_hash = ? WHERE id = ?",
+                (generate_password_hash(password), row["account_id"]),
+            )
+            db.execute(
+                "UPDATE password_reset_tokens SET used = 1 WHERE id = ?",
+                (row["id"],),
+            )
+            db.commit()
+            flash("Your password has been reset successfully. Please log in.", "success")
+            return redirect(url_for("login"))
+
+    return render_template("reset_password.html", account_type=account_type, token=token)
 
 
 # ---------------------------------------------------------
@@ -1309,6 +1655,7 @@ def logout():
 def profile():
     if request.method == "POST":
         name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
         phone = re.sub(
             r"\D",
             "",
@@ -1321,6 +1668,15 @@ def profile():
                 "error",
             )
 
+        elif not re.fullmatch(
+            r"[A-Za-z0-9._%+-]+@gmail\.com",
+            email,
+        ):
+            flash(
+                "Please enter a valid Gmail address.",
+                "error",
+            )
+
         elif phone and not re.fullmatch(r"[6-9]\d{9}", phone):
             flash(
                 "Please enter a valid 10-digit Indian mobile number.",
@@ -1328,18 +1684,44 @@ def profile():
             )
 
         else:
-            get_db().execute(
+            existing_email = get_db().execute(
                 """
-                UPDATE users
-                SET name = ?, phone = ?
-                WHERE id = ?
+                SELECT id
+                FROM users
+                WHERE email = ? COLLATE NOCASE
+                AND id != ?
                 """,
-                (name, phone or None, g.user["id"]),
-            )
-            get_db().commit()
+                (email, g.user["id"]),
+            ).fetchone()
 
-            flash("Profile updated successfully.", "success")
-            return redirect(url_for("profile"))
+            if existing_email:
+                flash(
+                    "This email is already registered.",
+                    "error",
+                )
+
+            else:
+                get_db().execute(
+                    """
+                    UPDATE users
+                    SET name = ?, email = ?, phone = ?
+                    WHERE id = ?
+                    """,
+                    (
+                        name,
+                        email,
+                        phone or None,
+                        g.user["id"],
+                    ),
+                )
+
+                get_db().commit()
+
+                flash(
+                    "Profile updated successfully.",
+                    "success",
+                )
+                return redirect(url_for("profile"))
 
     user = get_db().execute(
         """

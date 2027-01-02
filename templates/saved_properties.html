@@ -1,0 +1,59 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Saved Properties | HousePrice AI{% endblock %}
+{% block page_title %}Saved Properties{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:22px;">
+  <div>
+    <h2 style="margin:0 0 4px;">Saved Properties</h2>
+    <p style="margin:0;">Your bookmarked properties stored in HousePrice AI.</p>
+  </div>
+  <a href="{{ url_for('properties') }}" class="hp-btn hp-btn-primary hp-btn-sm">Explore Properties</a>
+</div>
+
+{% if listings %}
+  <div class="hp-property-grid">
+    {% for item in listings %}
+      <div class="hp-prop-card">
+        <div class="hp-prop-media">
+          {% if item.image_url %}
+            <img src="{{ item.image_url }}" alt="{{ item.title or 'Saved property' }}">
+          {% else %}
+            <img src="https://placehold.co/600x350/202B26/D9B979?text=Saved+Property" alt="Saved property">
+          {% endif %}
+          <span class="hp-prop-tag">Saved</span>
+        </div>
+        <div class="hp-prop-body">
+          {% if item.price %}
+            <div class="hp-prop-price">{{ item.price }}</div>
+          {% endif %}
+          <div class="hp-prop-title">{{ item.title or 'Saved Property' }}</div>
+          <div class="hp-prop-loc">{{ item.location or 'Location unavailable' }}</div>
+          <p style="font-size:12px; margin:0 0 10px;">
+            {% if item.bedrooms is defined and item.bedrooms %}{{ item.bedrooms }} BHK · {% endif %}
+            {% if item.bathrooms is defined and item.bathrooms %}{{ item.bathrooms }} Bath · {% endif %}
+            {% if item.area_sqft is defined and item.area_sqft %}{{ item.area_sqft }} sq.ft{% endif %}
+          </p>
+          {% if item.saved_at %}
+            <p style="font-size:11px; color:var(--muted); margin:0 0 12px;">Saved: {{ item.saved_at }}</p>
+          {% endif %}
+          <div style="display:flex; gap:8px; margin-top:auto;">
+            {% if item.listing_url %}
+              <a href="{{ item.listing_url }}" target="_blank" rel="noopener noreferrer" class="hp-btn hp-btn-secondary hp-btn-sm" style="flex:1;">View</a>
+            {% endif %}
+            <form method="POST" action="{{ url_for('remove_saved', saved_id=item.saved_id) }}" onsubmit="return confirm('Remove this saved property?');" style="flex:1;">
+              <button type="submit" class="hp-btn hp-btn-danger hp-btn-sm" style="width:100%;">Remove</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="hp-card" style="text-align:center; padding:44px 24px;">
+    <h3 style="margin-bottom:8px;">No saved properties yet</h3>
+    <p style="margin:0 0 20px;">Browse properties and save your favourites to compare them here.</p>
+    <a href="{{ url_for('properties') }}" class="hp-btn hp-btn-primary">Explore Properties</a>
+  </div>
+{% endif %}
+{% endblock %}

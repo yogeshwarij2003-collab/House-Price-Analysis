@@ -1,0 +1,64 @@
+{% extends "base_dashboard.html" %}
+{% block title %}AI Price Prediction | HousePrice AI{% endblock %}
+{% block page_title %}AI Price Prediction{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px;">
+  <div class="hp-card">
+    <div style="margin-bottom: 20px;">
+      <span class="hp-badge hp-badge-emerald">Random Forest Model</span>
+      <h2 style="margin: 10px 0 6px;">Predict House Price</h2>
+      <p style="margin: 0;">Estimate property value across Chennai and Coimbatore using the existing trained Random Forest regression pipeline.</p>
+    </div>
+
+    {% if error %}
+      <div class="hp-alert error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/predict" autocomplete="off">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 20px;">
+        <div>
+          <label class="hp-label" for="city">City</label>
+          <select class="hp-select" id="city" name="city" required>
+            <option value="Chennai" {% if (submitted and submitted.city == 'Chennai') or (not submitted and prediction_city == 'Chennai') %}selected{% endif %}>Chennai</option>
+            <option value="Coimbatore" {% if (submitted and submitted.city == 'Coimbatore') or (not submitted and prediction_city == 'Coimbatore') %}selected{% endif %}>Coimbatore</option>
+          </select>
+        </div>
+        <div>
+          <label class="hp-label" for="area">Area (sq.ft)</label>
+          <input class="hp-input" id="area" type="number" name="area" min="100" max="50000" step="1" placeholder="e.g. 1200" value="{{ submitted.area if submitted and submitted.area is defined else '' }}" required>
+        </div>
+        <div>
+          <label class="hp-label" for="bedrooms">Bedrooms (BHK)</label>
+          <input class="hp-input" id="bedrooms" type="number" name="bedrooms" min="1" max="15" step="1" placeholder="e.g. 2" value="{{ submitted.bedrooms if submitted and submitted.bedrooms is defined else '' }}" required>
+        </div>
+        <div>
+          <label class="hp-label" for="bathrooms">Bathrooms</label>
+          <input class="hp-input" id="bathrooms" type="number" name="bathrooms" min="1" max="15" step="1" placeholder="e.g. 2" value="{{ submitted.bathrooms if submitted and submitted.bathrooms is defined else '' }}" required>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button type="submit" class="hp-btn hp-btn-primary">Predict House Price</button>
+        <a href="{{ url_for('prediction_history') }}" class="hp-btn hp-btn-secondary">Prediction History</a>
+      </div>
+    </form>
+
+    {% if prediction %}
+      <div class="hp-card-dark" style="margin-top: 24px; border-color: var(--gold);">
+        <div class="hp-stat-label">Estimated Property Price ({{ prediction_city }})</div>
+        <div style="font-family:var(--font-heading); font-size:34px; font-weight:800; color:var(--gold); margin:8px 0 4px;">
+          {{ prediction }}
+        </div>
+        {% if prediction_rate %}
+          <p style="margin:0 0 16px; font-size:14px;">Estimated rate: {{ prediction_rate }}</p>
+        {% endif %}
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{{ url_for('download_prediction_report') }}" class="hp-btn hp-btn-gold hp-btn-sm">Download PDF Report</a>
+          <a href="{{ url_for('prediction_history') }}" class="hp-btn hp-btn-secondary hp-btn-sm">View History</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

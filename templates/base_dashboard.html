@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HousePrice AI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="hp-shell">
+    <!-- Permanent Left Sidebar -->
+    <aside class="hp-sidebar" id="hpSidebar" aria-label="Dashboard navigation">
+      <a class="hp-sidebar-brand" href="/dashboard">
+        <span class="hp-brand-mark">HP</span>
+        <span>HousePrice <span class="gold">AI</span></span>
+      </a>
+
+      <nav class="hp-sidebar-nav">
+        <div class="hp-nav-section">Main</div>
+        <a class="hp-side-link {% if request.path == '/dashboard' %}active{% endif %}" href="/dashboard">
+          <span class="hp-icon">◈</span> Dashboard
+        </a>
+        <a class="hp-side-link {% if request.path == '/predict' %}active{% endif %}" href="/predict">
+          <span class="hp-icon">₹</span> AI Price Prediction
+        </a>
+        <a class="hp-side-link {% if request.endpoint == 'properties' %}active{% endif %}" href="{{ url_for('properties') }}">
+          <span class="hp-icon">⌖</span> Explore Properties
+        </a>
+        <a class="hp-side-link {% if request.endpoint == 'rental_listings' %}active{% endif %}" href="{{ url_for('rental_listings') }}">
+          <span class="hp-icon">⌂</span> Rental Listings
+        </a>
+
+        <div class="hp-nav-section">Analytics &amp; Tools</div>
+        <a class="hp-side-link {% if request.endpoint == 'investment_calculator' %}active{% endif %}" href="{{ url_for('investment_calculator') }}">
+          <span class="hp-icon">⊞</span> Investment Calculator
+        </a>
+        <a class="hp-side-link {% if request.endpoint == 'prediction_history' %}active{% endif %}" href="{{ url_for('prediction_history') }}">
+          <span class="hp-icon">◷</span> Prediction History
+        </a>
+
+        <div class="hp-nav-section">My Properties</div>
+        <a class="hp-side-link {% if request.endpoint == 'saved_properties' %}active{% endif %}" href="{{ url_for('saved_properties') }}">
+          <span class="hp-icon">★</span> Saved Properties
+        </a>
+        <a class="hp-side-link {% if request.endpoint == 'my_rentals' %}active{% endif %}" href="{{ url_for('my_rentals') }}">
+          <span class="hp-icon">▤</span> My Rental Properties
+        </a>
+        <a class="hp-side-link {% if request.endpoint == 'add_rental' %}active{% endif %}" href="{{ url_for('add_rental') }}">
+          <span class="hp-icon">＋</span> Upload Your Property
+        </a>
+        <a class="hp-side-link {% if request.endpoint == 'my_visit_requests' %}active{% endif %}" href="{{ url_for('my_visit_requests') }}">
+          <span class="hp-icon">◫</span> My Visit Requests
+        </a>
+        <a class="hp-side-link {% if request.endpoint == 'owner_visit_requests' %}active{% endif %}" href="{{ url_for('owner_visit_requests') }}">
+          <span class="hp-icon">✓</span> Owner Visit Requests
+        </a>
+
+        <div class="hp-nav-section">Account</div>
+        <a class="hp-side-link {% if request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}">
+          <span class="hp-icon">◉</span> My Profile
+        </a>
+      </nav>
+
+      <div class="hp-sidebar-footer">
+        <form method="POST" action="{{ url_for('logout') }}">
+          <button type="submit" class="hp-side-link hp-logout-btn">
+            <span class="hp-icon" style="color: inherit;">↪</span> Logout
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main Right Area -->
+    <div class="hp-main">
+      <header class="hp-topbar">
+        <div class="hp-topbar-left">
+          <button type="button" class="hp-menu-toggle" onclick="document.getElementById('hpSidebar').classList.toggle('open')" aria-label="Toggle menu">☰</button>
+          <h1 class="hp-page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+        <div class="hp-topbar-user">
+          {% if current_user %}
+            <span class="hp-user-pill">{{ current_user.name if current_user.name else current_user['name'] }}</span>
+          {% endif %}
+        </div>
+      </header>
+
+      <main class="hp-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="hp-alert {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

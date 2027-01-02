@@ -1,24 +1,23 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Property Explorer | HousePrice AI</title>
+{% extends "base_dashboard.html" %}
+{% block title %}Explore Properties | HousePrice AI{% endblock %}
+{% block page_title %}Explore Properties{% endblock %}
+
+{% block extra_css %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 :root {
-    --bg: #11110f;
-    --sidebar: #171714;
-    --surface: #1e1e1a;
-    --surface-light: #25251f;
-    --gold: #c9a45c;
-    --gold-light: #e0c17e;
-    --text: #f5f3ed;
-    --muted: #a5a194;
-    --border: #35342c;
-    --green: #8eb49b;
+    --bg: #151B19;
+    --sidebar: #202B26;
+    --surface: #294B3D;
+    --surface-light: #202B26;
+    --gold: #D9B979;
+    --gold-light: #48B58B;
+    --text: #F2F1E9;
+    --muted: #AAB7AE;
+    --border: #35443B;
+    --green: #48B58B;
 }
 
 * {
@@ -28,7 +27,7 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
     background: var(--bg);
     color: var(--text);
 }
@@ -451,21 +450,11 @@ footer {
     }
 }
 </style>
-</head>
+{% endblock %}
 
-<body>
+{% block content %}
 
-<nav>
-    <div class="logo">HousePrice <span>AI</span></div>
-    <div>
-        <a href="/">Overview</a>
-        <a href="/#analytics">Analytics</a>
-        <a href="/#prediction">Price Prediction</a>
-        <a href="/properties">Properties</a>
-    </div>
-</nav>
-
-<section class="hero">
+<section class="hero" style="border-radius: 16px; margin-bottom: 22px; padding: 32px 28px; border: 1px solid var(--border); background: linear-gradient(135deg, var(--surface) 0%, var(--sidebar) 100%);">
     <h1>Property Location Explorer</h1>
     <p>Search a city or locality to explore available property listings, photos, prices and locations. Listing details are supplied by the external source and should be checked before making decisions.</p>
 </section>
@@ -813,5 +802,4 @@ document.getElementById('propertySearch').addEventListener('submit', function ()
 });
 </script>
 
-</body>
-</html>
+{% endblock %}

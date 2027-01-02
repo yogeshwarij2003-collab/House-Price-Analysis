@@ -1,275 +1,82 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login | HousePrice AI</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-:root {
-    --bg: #11110f;
-    --surface: #1e1e1a;
-    --surface-light: #25251f;
-    --gold: #c9a45c;
-    --gold-light: #e0c17e;
-    --text: #f5f3ed;
-    --muted: #a5a194;
-    --border: #35342c;
-}
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background: var(--bg);
-    display: grid;
-    place-items: center;
-    padding: 20px;
-    color: var(--text);
-}
-
-.login-card {
-    width: 100%;
-    max-width: 420px;
-    background: var(--surface);
-    padding: 35px;
-    border-radius: 18px;
-    border: 1px solid var(--border);
-    box-shadow: 0 20px 60px rgba(0,0,0,.35);
-}
-
-h1 {
-    text-align: center;
-    color: var(--gold);
-    margin: 0 0 8px;
-}
-
-.subtitle {
-    text-align: center;
-    color: var(--muted);
-    margin-bottom: 25px;
-}
-
-.tabs {
-    display: flex;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    margin-bottom: 25px;
-}
-
-.tab {
-    width: 50%;
-    padding: 13px;
-    border: none;
-    background: var(--surface-light);
-    color: var(--text);
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    margin: 0;
-}
-
-.tab.active {
-    background: var(--gold);
-    color: #171714;
-}
-
-label {
-    display: block;
-    margin: 18px 0 7px;
-    font-weight: bold;
-    color: var(--text);
-}
-
-input {
-    width: 100%;
-    padding: 13px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: #171714;
-    color: var(--text);
-    outline: none;
-}
-
-input:focus {
-    border-color: var(--gold);
-}
-
-input::placeholder {
-    color: #858174;
-}
-
-.submit-btn {
-    width: 100%;
-    padding: 14px;
-    margin-top: 25px;
-    border: 0;
-    border-radius: 8px;
-    background: var(--gold);
-    color: #171714;
-    font-weight: bold;
-    font-size: 15px;
-    cursor: pointer;
-    transition: 0.2s ease;
-}
-
-.submit-btn:hover {
-    background: var(--gold-light);
-}
-
-a {
-    color: var(--gold-light);
-    text-decoration: none;
-}
-
-a:hover {
-    text-decoration: underline;
-}
-
-.message {
-    background: #30291f;
-    border: 1px solid #5c4930;
-    padding: 10px;
-    border-radius: 7px;
-    margin: 10px 0;
-    color: var(--gold-light);
-}
-
-.footer {
-    text-align: center;
-    color: var(--muted);
-    margin-top: 22px;
-    font-size: 14px;
-}
-
-.footer p {
-    margin: 12px 0;
-}
-
-@media(max-width: 480px) {
-    .login-card {
-        padding: 25px 20px;
-    }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | HousePrice AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <style>
+    .auth-shell { min-height: 100vh; display: grid; place-items: center; padding: 28px 18px; }
+    .auth-card { width: 100%; max-width: 440px; padding: 34px; background: var(--sidebar); }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 22px; }
+    .auth-tab { padding: 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: var(--transition); }
+    .auth-tab.active { background: var(--emerald); color: #101A16; }
+    .auth-field { margin-bottom: 16px; }
+    .auth-footer { margin-top: 18px; text-align: center; font-size: 14px; color: var(--muted); }
+  </style>
 </head>
-
 <body>
+  <div class="auth-shell">
+    <div class="hp-card auth-card">
+      <div style="display:flex; justify-content:center; margin-bottom:8px;">
+        <a class="hp-sidebar-brand" style="padding:0; border:0;" href="{{ url_for('landing') }}">
+          <span class="hp-brand-mark">HP</span>
+          <span>HousePrice <span class="gold">AI</span></span>
+        </a>
+      </div>
+      <p style="text-align:center; margin:0 0 22px; font-size:14px;" id="subtitle">Sign in to your User account</p>
 
-<div class="login-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="userTab" onclick="switchTab('user')">User Login</button>
+        <button type="button" class="auth-tab" id="adminTab" onclick="switchTab('admin')">Admin Login</button>
+      </div>
 
-    <h1>HousePrice AI</h1>
-    <p class="subtitle" id="subtitle">User Login</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="hp-alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
 
-    <div class="tabs">
-        <button type="button"
-                class="tab active"
-                id="userTab"
-                onclick="switchTab('user')">
-            Login
-        </button>
+      <form method="POST">
+        <input type="hidden" name="login_type" id="login_type" value="user">
+        <div class="auth-field">
+          <label class="hp-label" for="email">Email Address</label>
+          <input class="hp-input" type="email" id="email" name="email" placeholder="Enter your email" required>
+        </div>
+        <div class="auth-field">
+          <label class="hp-label" for="password">Password</label>
+          <input class="hp-input" type="password" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="hp-btn hp-btn-primary" style="width:100%; margin-top:6px;" id="submitBtn">Login</button>
+      </form>
 
-        <button type="button"
-                class="tab"
-                id="adminTab"
-                onclick="switchTab('admin')">
-            Admin
-        </button>
+      <div class="auth-footer" id="userFooter">
+        <p style="margin:0 0 8px;"><a href="{{ url_for('forgot_password') }}">Forgot Password?</a></p>
+        Don't have an account? <a href="{{ url_for('register') }}">Create Account</a>
+      </div>
+      <div class="auth-footer" id="adminFooter" style="display:none;">
+        <p style="margin:0 0 6px;"><a href="{{ url_for('admin_forgot_password') }}">Admin Forgot Password?</a></p>
+        Administrator access only.
+      </div>
+      <div class="auth-footer" style="padding-top:14px; border-top:1px solid var(--border);">
+        <a href="{{ url_for('landing') }}">&larr; Back to Home</a>
+      </div>
     </div>
-
-    {% with messages = get_flashed_messages() %}
-    {% for message in messages %}
-    <div class="message">{{ message }}</div>
-    {% endfor %}
-    {% endwith %}
-
-    <form method="POST">
-
-        <input type="hidden" name="login_type"
-               id="login_type" value="user">
-
-        <label for="email">Email Address</label>
-        <input type="email"
-               id="email"
-               name="email"
-               placeholder="Enter your email"
-               required>
-
-        <label for="password">Password</label>
-        <input type="password"
-               id="password"
-               name="password"
-               placeholder="Enter your password"
-               required>
-
-        <button type="submit" class="submit-btn" id="submitBtn">
-            Login
-        </button>
-
-    </form>
-
-    <div class="footer" id="userFooter">
-        <p>Don't have an account?
-            <a href="{{ url_for('register') }}">Register</a>
-        </p>
-    </div>
-
-    <div class="footer" id="adminFooter" style="display:none;">
-        <p>Administrator access only.</p>
-    </div>
-
-    <div class="footer">
-        <p>
-            <a href="{{ url_for('landing') }}">Back to Home</a>
-        </p>
-    </div>
-
-</div>
-
-<script>
-function switchTab(type) {
-
-    const userTab = document.getElementById("userTab");
-    const adminTab = document.getElementById("adminTab");
-    const subtitle = document.getElementById("subtitle");
-    const submitBtn = document.getElementById("submitBtn");
-    const loginType = document.getElementById("login_type");
-
-    const userFooter = document.getElementById("userFooter");
-    const adminFooter = document.getElementById("adminFooter");
-
-    loginType.value = type;
-
-    if (type === "admin") {
-
-        adminTab.classList.add("active");
-        userTab.classList.remove("active");
-
-        subtitle.textContent = "Administrator Login";
-        submitBtn.textContent = "Admin Login";
-
-        userFooter.style.display = "none";
-        adminFooter.style.display = "block";
-
-    } else {
-
-        userTab.classList.add("active");
-        adminTab.classList.remove("active");
-
-        subtitle.textContent = "User Login";
-        submitBtn.textContent = "Login";
-
-        userFooter.style.display = "block";
-        adminFooter.style.display = "none";
+  </div>
+  <script>
+    function switchTab(type) {
+      const isAdmin = type === "admin";
+      document.getElementById("login_type").value = type;
+      document.getElementById("adminTab").classList.toggle("active", isAdmin);
+      document.getElementById("userTab").classList.toggle("active", !isAdmin);
+      document.getElementById("subtitle").textContent = isAdmin ? "Administrator Login" : "Sign in to your User account";
+      document.getElementById("submitBtn").textContent = isAdmin ? "Admin Login" : "Login";
+      document.getElementById("userFooter").style.display = isAdmin ? "none" : "block";
+      document.getElementById("adminFooter").style.display = isAdmin ? "block" : "none";
     }
-}
-</script>
-
+  </script>
 </body>
 </html>
